@@ -363,16 +363,29 @@ export async function performCleanAppUpdate(
   }
 
   // 3. Reload with cache-busting parameter (or redirect to targetLiveUrl in OTA mode)
-  if (updateDetails?.targetLiveUrl) {
-    const liveUrl = new URL(updateDetails.targetLiveUrl);
-    liveUrl.searchParams.set('updated', Date.now().toString());
-    window.location.href = liveUrl.toString();
-    return;
+  const rawTargetUrl =
+    typeof updateDetails?.targetLiveUrl === 'string'
+      ? updateDetails.targetLiveUrl.trim()
+      : '';
+
+  if (rawTargetUrl && /^https?:\/\//i.test(rawTargetUrl)) {
+    try {
+      const liveUrl = new URL(rawTargetUrl);
+      liveUrl.searchParams.set('updated', Date.now().toString());
+      window.location.href = liveUrl.toString();
+      return;
+    } catch (urlErr) {
+      console.warn('Invalid targetLiveUrl, falling back to standard reload:', urlErr);
+    }
   }
 
-  const url = new URL(window.location.href);
-  url.searchParams.set('updated', Date.now().toString());
-  window.location.replace(url.toString());
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set('updated', Date.now().toString());
+    window.location.replace(url.toString());
+  } catch {
+    window.location.reload();
+  }
 }
 
 export function resetBudgetState(): BudgetState {

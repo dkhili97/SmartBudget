@@ -80,7 +80,7 @@ export const UpdateNotificationBanner: React.FC<UpdateNotificationBannerProps> =
         </button>
 
         <button
-          onClick={onRefresh}
+          onClick={() => onRefresh()}
           className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold flex items-center space-x-1.5 shadow-md transition-all active:scale-95"
         >
           <RefreshCw className="w-3.5 h-3.5" />

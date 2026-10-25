@@ -539,6 +539,10 @@ export default function App() {
         console.warn('Pre-update cloud sync warning:', e);
       }
     }
+    const validLiveUrl =
+      typeof targetLiveUrl === 'string' && /^https?:\/\//i.test(targetLiveUrl.trim())
+        ? targetLiveUrl.trim()
+        : undefined;
     const allFeatureIds = (updateInfo?.features || INSTALLED_FEATURES_MANIFEST).map((f) => f.id);
     await performCleanAppUpdate(budgetData, {
       version: updateInfo?.version || appVersion,
@@ -546,7 +550,7 @@ export default function App() {
       commitSha: updateInfo?.githubCommit?.sha,
       commitMsg: updateInfo?.githubCommit?.message,
       installedFeatureIds: allFeatureIds,
-      targetLiveUrl,
+      targetLiveUrl: validLiveUrl,
     });
   };
 
@@ -1435,7 +1439,7 @@ export default function App() {
         <UpdateNotificationBanner
           version={appVersion}
           updateInfo={updateInfo}
-          onRefresh={handlePerformAppUpdate}
+          onRefresh={() => handlePerformAppUpdate()}
           onDismiss={() => setDismissedBanner(true)}
           onOpenMobileModal={() => setIsApkModalOpen(true)}
         />
