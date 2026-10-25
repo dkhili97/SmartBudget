@@ -24,6 +24,7 @@ import { DashboardHeader } from './components/DashboardHeader';
 import { SmartReminderBanner } from './components/SmartReminderBanner';
 import { UpdateNotificationBanner } from './components/UpdateNotificationBanner';
 import { ProjectsManagerModal } from './components/ProjectsManagerModal';
+import { DocumentationModal } from './components/DocumentationModal';
 
 export default function App() {
   const [budgetData, setBudgetData] = useState<BudgetState>(() => loadBudgetState());
@@ -41,6 +42,7 @@ export default function App() {
   const [isPosteRolloverOpen, setIsPosteRolloverOpen] = useState(false);
   const [isBackupModalOpen, setIsBackupModalOpen] = useState(false);
   const [isProjectsManagerOpen, setIsProjectsManagerOpen] = useState(false);
+  const [isDocumentationOpen, setIsDocumentationOpen] = useState(false);
   const [isMobileFrame, setIsMobileFrame] = useState(false);
   const [auditResult, setAuditResult] = useState<AIAuditResult | null>(null);
   const [appliedNotice, setAppliedNotice] = useState<string | null>(null);
@@ -1337,6 +1339,7 @@ export default function App() {
           onOpenProjectsManager={() => setIsProjectsManagerOpen(true)}
           onOpenWalletTransfer={() => setIsWalletModalOpen(true)}
           onOpenBackupManager={() => setIsBackupModalOpen(true)}
+          onOpenDocumentation={() => setIsDocumentationOpen(true)}
           onQuickCheckUpdate={() => handleCheckForUpdates(undefined, undefined, true)}
           isCheckingUpdate={isCheckingUpdate}
           hasUpdateAvailable={hasUpdateAvailable}
@@ -1561,6 +1564,11 @@ export default function App() {
             saveBudgetState(budgetData, true);
           }
         }}
+      />
+
+      <DocumentationModal
+        isOpen={isDocumentationOpen}
+        onClose={() => setIsDocumentationOpen(false)}
       />
     </div>
   );

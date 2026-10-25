@@ -10,6 +10,7 @@ import {
   ArrowRightLeft,
   FolderKanban,
   GitBranch,
+  BookOpen,
 } from 'lucide-react';
 import { BudgetState } from '../types';
 
@@ -23,6 +24,7 @@ interface MobileHeaderProps {
   onOpenProjectsManager?: () => void;
   onOpenWalletTransfer?: () => void;
   onOpenBackupManager?: () => void;
+  onOpenDocumentation?: () => void;
   onQuickCheckUpdate?: () => void;
   isCheckingUpdate?: boolean;
   hasUpdateAvailable?: boolean;
@@ -40,6 +42,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
   onOpenProjectsManager,
   onOpenWalletTransfer,
   onOpenBackupManager,
+  onOpenDocumentation,
   onQuickCheckUpdate,
   isCheckingUpdate = false,
   hasUpdateAvailable,
@@ -245,6 +248,19 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
                   <Download className="w-4 h-4 text-slate-500" />
                   <span>Exporter le rapport</span>
                 </button>
+
+                {onOpenDocumentation && (
+                  <button
+                    onClick={() => {
+                      setShowMenu(false);
+                      onOpenDocumentation();
+                    }}
+                    className="w-full text-left px-3.5 py-2 hover:bg-emerald-50/70 flex items-center gap-2 font-bold text-slate-800"
+                  >
+                    <BookOpen className="w-4 h-4 text-emerald-600" />
+                    <span>Guide & Documentation</span>
+                  </button>
+                )}
 
                 <button
                   onClick={() => {
