@@ -249,6 +249,13 @@ export function loadBudgetState(): BudgetState {
         ...INITIAL_BUDGET_STATE.reminderConfig,
         ...(parsed.reminderConfig || {}),
         lastAppOpen: new Date().toISOString(),
+        lastAppOpenDate: new Date().toISOString().substring(0, 10),
+      },
+      githubUpdateConfig: {
+        repoUrl: '',
+        branch: 'main',
+        autoCheckOnStartup: true,
+        ...(parsed.githubUpdateConfig || {}),
       },
       userAccount: {
         ...INITIAL_BUDGET_STATE.userAccount,
@@ -284,6 +291,73 @@ export function saveBudgetState(state: BudgetState, triggerBackup = true): void 
   } catch (error) {
     console.error('Error saving budget to localStorage:', error);
   }
+}
+
+/**
+ * Safely backs up all user budget data, clears Service Worker & browser asset caches,
+ * records the newly installed version/commit SHA, and reloads the application.
+ */
+export async function performCleanAppUpdate(
+  state: BudgetState,
+  updateDetails?: {
+    version?: string;
+    buildHash?: string;
+    commitSha?: string;
+    commitMsg?: string;
+  }
+): Promise<void> {
+  try {
+    // 1. Create a dedicated pre-update backup snapshot so zero data can be lost
+    const updatedState: BudgetState = {
+      ...state,
+      githubUpdateConfig: {
+        repoUrl: state.githubUpdateConfig?.repoUrl || '',
+        branch: state.githubUpdateConfig?.branch || 'main',
+        autoCheckOnStartup: state.githubUpdateConfig?.autoCheckOnStartup ?? true,
+        ...state.githubUpdateConfig,
+        ...(updateDetails?.version && { lastInstalledVersion: updateDetails.version }),
+        ...(updateDetails?.buildHash && { lastInstalledBuildHash: updateDetails.buildHash }),
+        ...(updateDetails?.commitSha && { lastInstalledCommitSha: updateDetails.commitSha }),
+        ...(updateDetails?.commitMsg && { lastInstalledCommitMsg: updateDetails.commitMsg }),
+        lastCheckedAt: new Date().toISOString(),
+      },
+      lastUpdated: new Date().toISOString(),
+    };
+
+    createBackupSnapshot(updatedState, `Sauvegarde Pré-Mise à Jour (${updateDetails?.version || 'GitHub Sync'})`);
+    saveBudgetState(updatedState, false);
+
+    // 2. Clear PWA / Service Worker caches so the phone fetches fresh code
+    if ('serviceWorker' in navigator) {
+      try {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        for (const registration of registrations) {
+          await registration.update();
+          if (registration.waiting) {
+            registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
+        }
+      } catch (swErr) {
+        console.warn('Service worker update warning:', swErr);
+      }
+    }
+
+    if ('caches' in window) {
+      try {
+        const cacheKeys = await window.caches.keys();
+        await Promise.all(cacheKeys.map((key) => window.caches.delete(key)));
+      } catch (cacheErr) {
+        console.warn('Cache clear warning:', cacheErr);
+      }
+    }
+  } catch (e) {
+    console.error('Error preparing clean app update:', e);
+  }
+
+  // 3. Reload with cache-busting parameter
+  const url = new URL(window.location.href);
+  url.searchParams.set('updated', Date.now().toString());
+  window.location.replace(url.toString());
 }
 
 export function resetBudgetState(): BudgetState {

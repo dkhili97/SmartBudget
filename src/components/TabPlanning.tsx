@@ -50,13 +50,13 @@ export const TabPlanning: React.FC<TabPlanningProps> = ({
       id: 'light',
       label: 'Léger (50/45/5)',
       icon: Smile,
-      color: 'border-sky-500/40 bg-sky-500/10 text-sky-300',
+      color: 'border-teal-500/40 bg-teal-500/10 text-teal-300',
     },
     {
       id: 'custom',
       label: 'Personnalisé',
       icon: Settings,
-      color: 'border-purple-500/40 bg-purple-500/10 text-purple-300',
+      color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
     },
   ] as const;
 
@@ -149,12 +149,12 @@ export const TabPlanning: React.FC<TabPlanningProps> = ({
 
               {/* Carried over budget badge (Reste reporté de l'ancien budget) */}
               {(item.carriedOverBudget || 0) > 0 && (
-                <div className="flex items-center justify-between bg-blue-50/90 border border-blue-200 rounded-xl px-2.5 py-1 text-[10px] text-blue-950 font-medium">
+                <div className="flex items-center justify-between bg-teal-50/90 border border-teal-200 rounded-xl px-2.5 py-1 text-[10px] text-teal-950 font-medium">
                   <div className="flex items-center gap-1">
-                    <span className="font-bold text-blue-700">📦 Reste reporté d'ancien budget :</span>
-                    <span className="font-mono font-extrabold text-blue-900">+{item.carriedOverBudget} {budgetData.currency}</span>
+                    <span className="font-bold text-teal-700">📦 Reste reporté d'ancien budget :</span>
+                    <span className="font-mono font-extrabold text-teal-900">+{item.carriedOverBudget} {budgetData.currency}</span>
                     {item.carriedOverSource && (
-                      <span className="text-blue-600">({item.carriedOverSource})</span>
+                      <span className="text-teal-700">({item.carriedOverSource})</span>
                     )}
                   </div>
                   <span className="text-slate-500 text-[10px]">
@@ -284,7 +284,7 @@ export const TabPlanning: React.FC<TabPlanningProps> = ({
         {budgetData.strategy === 'custom' && (
           <div className="p-4 rounded-2xl bg-slate-800 border border-slate-700 space-y-2">
             <div className="flex justify-between items-center mb-1">
-              <span className="text-xs font-bold text-indigo-300">Ratios Personnalisés</span>
+              <span className="text-xs font-bold text-emerald-300">Ratios Personnalisés</span>
               <span
                 className={`text-xs font-bold ${
                   totalCustom === 100 ? 'text-emerald-400' : 'text-rose-400'

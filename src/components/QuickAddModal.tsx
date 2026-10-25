@@ -69,6 +69,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
   const [isPresetsExpanded, setIsPresetsExpanded] = useState(false);
   const [newPresetTitle, setNewPresetTitle] = useState('');
   const [newPresetAmount, setNewPresetAmount] = useState('');
+  const [confirmDeleteTx, setConfirmDeleteTx] = useState(false);
 
   const handleCreateQuickPresetInline = () => {
     const pAmount = parseFloat(newPresetAmount);
@@ -153,6 +154,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
       setIsCalcOpen(false);
       setCalcExpr('');
       setLiveCalculated(null);
+      setConfirmDeleteTx(false);
       if (editingTransaction) {
         setTxType(editingTransaction.type || 'expense');
         setDesc(editingTransaction.desc || '');
@@ -270,10 +272,12 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
 
   const handleDelete = () => {
     if (editingTransaction && onDeleteTransaction) {
-      if (confirm(`Voulez-vous vraiment supprimer cette opération (${editingTransaction.desc}) ?`)) {
-        onDeleteTransaction(editingTransaction.id);
-        onClose();
+      if (!confirmDeleteTx) {
+        setConfirmDeleteTx(true);
+        return;
       }
+      onDeleteTransaction(editingTransaction.id);
+      onClose();
     }
   };
 
@@ -290,7 +294,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
           <div className="flex items-center space-x-2.5">
             <div className={`p-2.5 rounded-2xl border ${
               editingTransaction
-                ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                ? 'bg-teal-50 text-teal-700 border-teal-200'
                 : txType === 'income'
                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                 : 'bg-rose-50 text-rose-700 border-rose-200'
@@ -593,8 +597,8 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                   }}
                   className={`text-[11px] font-bold px-2 py-0.5 rounded-lg border flex items-center gap-1 transition-all ${
                     isCalcOpen
-                      ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                      : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200'
+                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                      : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200'
                   }`}
                 >
                   <Calculator className="w-3.5 h-3.5" />
@@ -619,7 +623,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                   }}
                   placeholder="Ex: 2.5 ou 12+5.5"
                   required
-                  className={`w-full bg-slate-50 font-mono font-bold border border-slate-200 rounded-2xl pl-9 pr-24 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                  className={`w-full bg-slate-50 font-mono font-bold border border-slate-200 rounded-2xl pl-9 pr-24 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
                     txType === 'income' ? 'text-emerald-700' : 'text-slate-900'
                   }`}
                 />
@@ -631,7 +635,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                       setAmount(liveCalculated.toString());
                       setLiveCalculated(null);
                     }}
-                    className="absolute right-1.5 top-1.5 px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-mono font-bold rounded-xl transition-all flex items-center gap-1 shadow-xs"
+                    className="absolute right-1.5 top-1.5 px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-mono font-bold rounded-xl transition-all flex items-center gap-1 shadow-xs"
                     title="Cliquer pour appliquer le résultat calculé"
                   >
                     <span>= {liveCalculated} {budgetData.currency}</span>
@@ -783,11 +787,15 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
               <button
                 type="button"
                 onClick={handleDelete}
-                className="py-3 px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs flex items-center justify-center gap-1 transition-colors"
+                className={`py-3 px-4 rounded-2xl border font-bold text-xs flex items-center justify-center gap-1 transition-colors ${
+                  confirmDeleteTx
+                    ? 'bg-rose-600 text-white border-rose-600'
+                    : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'
+                }`}
                 title="Supprimer définitivement cette opération"
               >
-                <Trash2 className="w-4 h-4 text-rose-600" />
-                <span>Supprimer</span>
+                <Trash2 className="w-4 h-4" />
+                <span>{confirmDeleteTx ? 'Confirmer ?' : 'Supprimer'}</span>
               </button>
             )}
             <div className="flex-1 flex space-x-2">
@@ -803,7 +811,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                 disabled={!amount || !itemId}
                 className={`w-2/3 py-3 rounded-2xl font-bold text-sm shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                   editingTransaction
-                    ? 'bg-indigo-600 hover:bg-indigo-500 text-white'
+                    ? 'bg-teal-600 hover:bg-teal-500 text-white'
                     : txType === 'income'
                     ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
                     : 'bg-slate-900 hover:bg-slate-800 text-white'

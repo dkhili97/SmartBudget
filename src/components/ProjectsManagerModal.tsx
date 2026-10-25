@@ -107,10 +107,10 @@ export const ProjectsManagerModal: React.FC<ProjectsManagerModalProps> = ({
                   onClose();
                   onOpenPosteRolloverModal();
                 }}
-                className="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs border border-blue-200 flex items-center space-x-1.5 transition-all active:scale-95"
+                className="px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 font-bold text-xs border border-teal-200 flex items-center space-x-1.5 transition-all active:scale-95"
                 title="Reporter le reste d'un ancien projet vers le projet actuel"
               >
-                <Layers className="w-3.5 h-3.5 text-blue-600" />
+                <Layers className="w-3.5 h-3.5 text-teal-600" />
                 <span className="hidden sm:inline">Reporter Reste</span>
               </button>
             )}
@@ -289,11 +289,7 @@ export const ProjectsManagerModal: React.FC<ProjectsManagerModalProps> = ({
                     {!isCurrent && proj.archiveId && onDeletePeriodArchive && (
                       <button
                         type="button"
-                        onClick={() => {
-                          if (window.confirm(`Supprimer définitivement l'archive du projet ${proj.periodMonth} ?`)) {
-                            onDeletePeriodArchive(proj.archiveId!);
-                          }
-                        }}
+                        onClick={() => onDeletePeriodArchive(proj.archiveId!)}
                         className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"
                         title="Supprimer ce projet archivé"
                       >

@@ -508,30 +508,208 @@ Transactions réelles: ${JSON.stringify(budgetData.transactions)}
   }
 });
 
-// App Version & Live Update Sync Endpoints
+// App Version, Code Hash & GitHub Live Update Sync Endpoints
+import fs from 'fs';
+import crypto from 'crypto';
+
+function computeCodebaseSignature(): { buildHash: string; lastModified: string } {
+  const filesToTrack = [
+    'server.ts',
+    'package.json',
+    'src/App.tsx',
+    'src/types.ts',
+    'src/lib/storage.ts',
+    'src/components/MobileHeader.tsx',
+    'src/components/ApkUpdateModal.tsx',
+  ];
+  const hash = crypto.createHash('sha256');
+  let latestMtime = 0;
+
+  for (const relPath of filesToTrack) {
+    try {
+      const fullPath = path.join(process.cwd(), relPath);
+      if (fs.existsSync(fullPath)) {
+        const stat = fs.statSync(fullPath);
+        if (stat.mtimeMs > latestMtime) latestMtime = stat.mtimeMs;
+        const content = fs.readFileSync(fullPath, 'utf-8');
+        hash.update(`${relPath}:${content.length}:`);
+        hash.update(content);
+      }
+    } catch {
+      // Ignore individual file read error
+    }
+  }
+
+  return {
+    buildHash: hash.digest('hex').substring(0, 12),
+    lastModified: latestMtime > 0 ? new Date(latestMtime).toISOString() : new Date().toISOString(),
+  };
+}
+
+const initialSig = computeCodebaseSignature();
+
 let currentAppVersion = {
-  version: '1.2.5',
-  buildNumber: 125,
-  releaseDate: new Date().toISOString(),
+  version: '1.4.0',
+  buildNumber: 140,
+  buildHash: initialSig.buildHash,
+  releaseDate: initialSig.lastModified,
   releaseNotes: [
-    'Exportation sous forme d\'Application Mobile APK & PWA Native',
-    'Système de liaison permanente avec le serveur de production Cloud',
-    'Notifications Push de mise à jour automatique en temps réel',
-    'Audits AI optimisés avec modèle Gemini 3.6 Flash'
+    'Synchronisation GitHub & Vérificateur de mise à jour intelligent (SHA & Code Hash)',
+    'Harmonisation complète du design financier (Palette Slate, Émeraude & Teal)',
+    'Simulateur interactif "What-If" et score de santé enrichi dans l\'Audit IA',
+    'Sauvegarde pré-mise à jour automatique pour usage mobile local (PWA / APK)',
+    'Correction de l\'endpoint Audit et amélioration de la réactivité mobile/desktop'
   ],
   hasUpdate: false
 };
 
 app.get('/api/app/version', (req, res) => {
-  res.json(currentAppVersion);
+  const sig = computeCodebaseSignature();
+  res.json({
+    ...currentAppVersion,
+    buildHash: sig.buildHash,
+    lastModified: sig.lastModified,
+  });
+});
+
+// Check GitHub Repository & Server Codebase for Updates
+app.post('/api/app/check-github-update', async (req, res) => {
+  try {
+    const {
+      repoUrl = '',
+      branch = 'main',
+      installedVersion = '',
+      installedBuildHash = '',
+      installedCommitSha = '',
+    } = req.body || {};
+
+    const sig = computeCodebaseSignature();
+    let githubCommit: {
+      sha: string;
+      shortSha: string;
+      message: string;
+      author: string;
+      date: string;
+      url: string;
+      repoFullName: string;
+      branch: string;
+    } | null = null;
+    let githubError: string | null = null;
+
+    // Parse GitHub owner/repo if provided
+    const trimmedRepo = String(repoUrl || '').trim();
+    if (trimmedRepo) {
+      let owner = '';
+      let repo = '';
+      const ghMatch = trimmedRepo.match(/(?:github\.com\/|^)([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+?)(?:\.git|\/|$)/i);
+      if (ghMatch) {
+        owner = ghMatch[1];
+        repo = ghMatch[2];
+      }
+
+      if (owner && repo) {
+        const targetBranch = String(branch || 'main').trim() || 'main';
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/commits/${encodeURIComponent(targetBranch)}`;
+        try {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 6000);
+          const ghRes = await fetch(apiUrl, {
+            headers: {
+              Accept: 'application/vnd.github.v3+json',
+              'User-Agent': 'SmartBudget-Mobile-Updater/1.4',
+            },
+            signal: controller.signal,
+          });
+          clearTimeout(timeout);
+
+          if (ghRes.ok) {
+            const commitData: any = await ghRes.json();
+            if (commitData && commitData.sha) {
+              githubCommit = {
+                sha: commitData.sha,
+                shortSha: String(commitData.sha).substring(0, 7),
+                message: commitData.commit?.message || 'Mise à jour du code sur GitHub',
+                author: commitData.commit?.author?.name || commitData.author?.login || owner,
+                date: commitData.commit?.author?.date || new Date().toISOString(),
+                url: commitData.html_url || `https://github.com/${owner}/${repo}/commit/${commitData.sha}`,
+                repoFullName: `${owner}/${repo}`,
+                branch: targetBranch,
+              };
+            }
+          } else if (ghRes.status === 404) {
+            githubError = `Dépôt ou branche introuvable (${owner}/${repo}@${targetBranch}). Vérifiez que le dépôt est public ou le nom de la branche.`;
+          } else {
+            githubError = `GitHub API a retourné le code ${ghRes.status}.`;
+          }
+        } catch (fetchErr: any) {
+          githubError = `Impossible de joindre GitHub (${fetchErr?.message || 'réseau hors-ligne'}). Vérification locale effectuée.`;
+        }
+      } else {
+        githubError = 'Format du dépôt GitHub invalide. Utilisez "utilisateur/depot" ou l\'URL complète GitHub.';
+      }
+    }
+
+    const versionChanged = Boolean(installedVersion && installedVersion !== currentAppVersion.version);
+    const buildHashChanged = Boolean(installedBuildHash && installedBuildHash !== sig.buildHash);
+    const githubShaChanged = Boolean(
+      githubCommit && installedCommitSha && githubCommit.sha !== installedCommitSha
+    );
+    const firstTimeGithubLink = Boolean(githubCommit && !installedCommitSha);
+
+    const hasUpdate =
+      currentAppVersion.hasUpdate ||
+      versionChanged ||
+      buildHashChanged ||
+      githubShaChanged;
+
+    let updateSource: 'github' | 'server' | 'both' | 'none' = 'none';
+    if ((githubShaChanged || firstTimeGithubLink) && (versionChanged || buildHashChanged)) {
+      updateSource = 'both';
+    } else if (githubShaChanged) {
+      updateSource = 'github';
+    } else if (versionChanged || buildHashChanged || currentAppVersion.hasUpdate) {
+      updateSource = 'server';
+    }
+
+    const dynamicNotes: string[] = [];
+    if (githubCommit) {
+      dynamicNotes.push(`GitHub [${githubCommit.repoFullName}@${githubCommit.branch}] (${githubCommit.shortSha}) : ${githubCommit.message.split('\n')[0]}`);
+    }
+    if (buildHashChanged) {
+      dynamicNotes.push(`Nouveau build détecté sur le serveur (Signature #${sig.buildHash})`);
+    }
+    const mergedNotes = [...dynamicNotes, ...currentAppVersion.releaseNotes];
+
+    res.json({
+      hasUpdate,
+      updateSource,
+      version: currentAppVersion.version,
+      buildNumber: currentAppVersion.buildNumber,
+      buildHash: sig.buildHash,
+      lastModified: sig.lastModified,
+      releaseNotes: mergedNotes,
+      githubCommit,
+      githubError,
+      checkedAt: new Date().toISOString(),
+    });
+  } catch (error: any) {
+    console.error('Error in /api/app/check-github-update:', error);
+    const sig = computeCodebaseSignature();
+    res.status(500).json({
+      hasUpdate: false,
+      version: currentAppVersion.version,
+      buildHash: sig.buildHash,
+      error: error?.message || 'Erreur lors de la vérification des mises à jour',
+    });
+  }
 });
 
 app.get('/api/app/apk-config', (req, res) => {
-  const host = req.headers.host || 'ais-dev-a6qgiudfqqbzdg5nrz5sfr-162483565558.europe-west2.run.app';
+  const host = req.headers.host || 'localhost:3000';
   const protocol = req.headers['x-forwarded-proto'] || 'https';
   const fullAppUrl = `${protocol}://${host}`;
+  const sig = computeCodebaseSignature();
 
-  // PWABuilder link pre-configured with this app's URL
   const pwaBuilderUrl = `https://www.pwabuilder.com/reportcard?site=${encodeURIComponent(fullAppUrl)}`;
   const web2apkUrl = `https://www.web2apk.com/`;
 
@@ -539,24 +717,32 @@ app.get('/api/app/apk-config', (req, res) => {
     appName: 'SmartBudget AI',
     packageName: 'com.smartbudget.ai',
     version: currentAppVersion.version,
+    buildHash: sig.buildHash,
     appUrl: fullAppUrl,
     pwaBuilderUrl,
     web2apkUrl,
     downloadInstructions: [
-      '1. Option 1 (Recommandée - PWA Native / WebAPK) : Ouvrez le menu de votre navigateur Android (Chrome) et appuyez sur "Ajouter à l\'écran d\'accueil" ou "Installer l\'application". L\'application s\'installe instantanément comme un APK natif.',
-      '2. Option 2 (Génération APK Directe) : Cliquez sur le lien PWABuilder ci-dessus, renseignez l\'URL live pour télécharger directement le fichier APK signé.',
-      '3. Liaison & Notifications : L\'application installée reste liée en permanence avec cette URL serveur. Dès qu\'une nouvelle mise à jour est déployée, vous recevez une notification Push instantanée.'
+      '1. Installation Directe sur Téléphone (PWA / WebAPK) : Ouvrez le menu de votre navigateur mobile (Chrome / Safari) et appuyez sur "Installer l\'application" ou "Ajouter à l\'écran d\'accueil".',
+      '2. Liaison GitHub & Mises à jour Locales : Configurez votre dépôt GitHub dans l\'onglet GitHub ci-dessus pour vérifier les nouveaux commits et mettre à jour l\'application en 1 clic tout en conservant vos données locales.',
+      '3. Génération APK Android : Utilisez PWABuilder avec l\'URL de votre application pour générer un package APK Android signé.'
     ]
   });
 });
 
 app.post('/api/app/trigger-update', (req, res) => {
+  const sig = computeCodebaseSignature();
   const newVersion = (parseFloat(currentAppVersion.version) + 0.01).toFixed(2);
+  const customNote = req.body?.note || `Mise à jour manuelle v${newVersion} (Build #${sig.buildHash})`;
   currentAppVersion = {
     ...currentAppVersion,
     version: newVersion,
     buildNumber: currentAppVersion.buildNumber + 1,
+    buildHash: sig.buildHash,
     releaseDate: new Date().toISOString(),
+    releaseNotes: [
+      customNote,
+      ...currentAppVersion.releaseNotes.slice(0, 4),
+    ],
     hasUpdate: true
   };
 
@@ -565,8 +751,8 @@ app.post('/api/app/trigger-update', (req, res) => {
     message: `Nouvelle mise à jour v${newVersion} publiée avec succès!`,
     versionData: currentAppVersion,
     notification: {
-      title: '📱 Budget.AI - Nouvelle version disponible !',
-      body: `La version ${newVersion} est disponible. Appuyez pour synchroniser votre application.`
+      title: '📱 SmartBudget - Nouvelle version disponible !',
+      body: `La version ${newVersion} est prête. Appuyez pour mettre à jour votre application.`
     }
   });
 });

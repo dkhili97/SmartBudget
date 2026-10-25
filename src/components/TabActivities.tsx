@@ -142,9 +142,9 @@ export const TabActivities: React.FC<TabActivitiesProps> = ({
   const getCategoryBadge = (cat: CategoryType) => {
     switch (cat) {
       case 'needs':
-        return <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">Besoins</span>;
+        return <span className="px-2 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200 text-[10px] font-bold">Besoins</span>;
       case 'wants':
-        return <span className="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200 text-[10px] font-bold">Envies</span>;
+        return <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">Envies</span>;
       case 'savings':
         return <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold">Épargne</span>;
     }
@@ -426,8 +426,8 @@ export const TabActivities: React.FC<TabActivitiesProps> = ({
                 onClick={() => setCategoryFilter('needs')}
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all shrink-0 ${
                   categoryFilter === 'needs'
-                    ? 'bg-amber-600 text-white'
-                    : 'bg-amber-50 text-amber-800 border border-amber-200'
+                    ? 'bg-rose-600 text-white'
+                    : 'bg-rose-50 text-rose-800 border border-rose-200'
                 }`}
               >
                 Besoins
@@ -436,8 +436,8 @@ export const TabActivities: React.FC<TabActivitiesProps> = ({
                 onClick={() => setCategoryFilter('wants')}
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all shrink-0 ${
                   categoryFilter === 'wants'
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-indigo-50 text-indigo-800 border border-indigo-200'
+                    ? 'bg-amber-600 text-white'
+                    : 'bg-amber-50 text-amber-800 border border-amber-200'
                 }`}
               >
                 Envies
@@ -471,7 +471,7 @@ export const TabActivities: React.FC<TabActivitiesProps> = ({
             </div>
             <div className="p-3 bg-white border border-slate-200/80 rounded-2xl shadow-xs">
               <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Moyenne / Op.</span>
-              <span className="text-sm sm:text-base font-mono font-bold text-indigo-700">
+              <span className="text-sm sm:text-base font-mono font-bold text-teal-700">
                 {avgFilteredAmount.toFixed(1)} {currency}
               </span>
             </div>
@@ -492,7 +492,7 @@ export const TabActivities: React.FC<TabActivitiesProps> = ({
                   <div
                     key={tx.id}
                     onClick={() => onEditTransaction && onEditTransaction(tx)}
-                    className="p-3.5 hover:bg-indigo-50/70 transition-all flex items-center justify-between gap-3 cursor-pointer group"
+                    className="p-3.5 hover:bg-emerald-50/50 transition-all flex items-center justify-between gap-3 cursor-pointer group"
                     title="Cliquer pour modifier cette opération"
                   >
                     <div className="flex items-start space-x-3">
@@ -501,9 +501,9 @@ export const TabActivities: React.FC<TabActivitiesProps> = ({
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <h4 className="text-xs font-bold text-slate-900 group-hover:text-indigo-700 transition-colors flex items-center gap-1.5">
+                          <h4 className="text-xs font-bold text-slate-900 group-hover:text-emerald-700 transition-colors flex items-center gap-1.5">
                             <span>{tx.desc}</span>
-                            <Pencil className="w-3 h-3 text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+                            <Pencil className="w-3 h-3 text-emerald-600 opacity-0 group-hover:opacity-100 transition-opacity" />
                           </h4>
                           {isIncome ? (
                             <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-bold">
@@ -536,8 +536,8 @@ export const TabActivities: React.FC<TabActivitiesProps> = ({
                         <span className={`text-sm font-mono font-bold block ${isIncome ? 'text-emerald-700' : 'text-slate-900'}`}>
                           {isIncome ? '+' : '-'}{tx.amount} {currency}
                         </span>
-                        <span className="text-[9px] text-indigo-600 font-bold block group-hover:underline">
-                          ✏️ Modifier
+                        <span className="text-[9px] text-emerald-700 font-bold block group-hover:underline">
+                          Modifier
                         </span>
                       </div>
                     </div>

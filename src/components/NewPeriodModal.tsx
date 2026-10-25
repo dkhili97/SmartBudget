@@ -145,15 +145,8 @@ export const NewPeriodModal: React.FC<NewPeriodModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const incVal = parseFloat(income);
-    if (!incVal || incVal <= 0) {
-      alert('Veuillez saisir un revenu net valide pour la période.');
-      return;
-    }
-
-    if (!periodMonth || !/^\d{4}-\d{2}$/.test(periodMonth)) {
-      alert('Veuillez saisir un mois valide au format AAAA-MM (ex: 2026-09).');
-      return;
-    }
+    if (!incVal || incVal <= 0) return;
+    if (!periodMonth || !/^\d{4}-\d{2}$/.test(periodMonth)) return;
 
     const rollVal = enableRollover ? (parseFloat(rolloverAmount) || 0) : 0;
 
@@ -277,19 +270,19 @@ export const NewPeriodModal: React.FC<NewPeriodModalProps> = ({
             />
           </div>
 
-          {/* SECTION: Postes-by-Poste Rollover (Feature 2 & 3 requested by user) */}
-          <div className="p-3.5 bg-blue-50/80 border border-blue-200 rounded-2xl space-y-2.5">
+          {/* SECTION: Postes-by-Poste Rollover */}
+          <div className="p-3.5 bg-teal-50/80 border border-teal-200 rounded-2xl space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="font-extrabold text-blue-950 text-xs flex items-center gap-1.5">
-                <Layers className="w-4 h-4 text-blue-600" />
+              <span className="font-extrabold text-teal-950 text-xs flex items-center gap-1.5">
+                <Layers className="w-4 h-4 text-teal-600" />
                 <span>Report du Reste Poste par Poste ({currency})</span>
               </span>
-              <span className="text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-bold bg-teal-100 text-teal-800 px-2 py-0.5 rounded-md">
                 Précision Fiable
               </span>
             </div>
 
-            <p className="text-[10px] text-blue-900 leading-tight">
+            <p className="text-[10px] text-teal-900 leading-tight">
               Cochez les postes de l'ancien mois ({budgetData.selectedPeriodMonth || 'Actuel'}) dont vous souhaitez reporter le reliquat non dépensé. Le système l'identifiera clairement comme <strong>Reste de l'ancien budget</strong> sans l'afficher en surplus négatif.
             </p>
 
@@ -304,8 +297,8 @@ export const NewPeriodModal: React.FC<NewPeriodModalProps> = ({
                       key={item.id}
                       className={`p-2 rounded-xl border flex items-center justify-between text-xs transition-colors ${
                         currentConf.enabled
-                          ? 'bg-white border-blue-400 shadow-xs'
-                          : 'bg-white/60 border-blue-100 hover:bg-white'
+                          ? 'bg-white border-teal-400 shadow-xs'
+                          : 'bg-white/60 border-teal-100 hover:bg-white'
                       }`}
                     >
                       <label className="flex items-center space-x-2 cursor-pointer flex-1 mr-2">
@@ -313,27 +306,27 @@ export const NewPeriodModal: React.FC<NewPeriodModalProps> = ({
                           type="checkbox"
                           checked={currentConf.enabled}
                           onChange={(e) => handleTogglePoste(item.id, e.target.checked)}
-                          className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500"
+                          className="w-4 h-4 accent-teal-600 rounded border-slate-300 focus:ring-teal-500"
                         />
                         <div className="flex flex-col">
                           <span className="font-bold text-slate-800 text-[11px]">{item.name}</span>
                           <span className="text-[9px] text-slate-500 font-mono">
-                            Budget: {item.budget} • Dépensé: {item.spent.toFixed(0)} • Reste: <strong className="text-blue-700">+{item.rest.toFixed(1)} {currency}</strong>
+                            Budget: {item.budget} • Dépensé: {item.spent.toFixed(0)} • Reste: <strong className="text-teal-700">+{item.rest.toFixed(1)} {currency}</strong>
                           </span>
                         </div>
                       </label>
 
                       {currentConf.enabled && (
                         <div className="flex items-center space-x-1">
-                          <span className="text-[10px] font-bold text-blue-900">Reporter:</span>
+                          <span className="text-[10px] font-bold text-teal-900">Reporter:</span>
                           <input
                             type="number"
                             step="any"
                             value={currentConf.amount}
                             onChange={(e) => handleUpdatePosteAmount(item.id, parseFloat(e.target.value) || 0)}
-                            className="w-20 px-2 py-1 bg-white border border-blue-300 rounded-lg text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            className="w-20 px-2 py-1 bg-white border border-teal-300 rounded-lg text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-1 focus:ring-teal-500"
                           />
-                          <span className="text-[10px] font-bold text-blue-700">{currency}</span>
+                          <span className="text-[10px] font-bold text-teal-700">{currency}</span>
                         </div>
                       )}
                     </div>
@@ -494,11 +487,7 @@ export const NewPeriodModal: React.FC<NewPeriodModalProps> = ({
                       {onDeletePeriodArchive && (
                         <button
                           type="button"
-                          onClick={() => {
-                            if (window.confirm(`Supprimer définitivement l'archive du projet ${r.periodMonth} ?`)) {
-                              onDeletePeriodArchive(r.id);
-                            }
-                          }}
+                          onClick={() => onDeletePeriodArchive(r.id)}
                           className="p-1 text-slate-400 hover:text-rose-600 transition-colors"
                           title="Supprimer ce projet archivé"
                         >

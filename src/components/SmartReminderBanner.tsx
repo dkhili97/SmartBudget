@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bell, Flame, Calendar, Clock, PlusCircle, CheckCircle2, Settings, X, Sparkles } from 'lucide-react';
+import { Bell, Flame, PlusCircle, CheckCircle2, Settings, X, Sparkles } from 'lucide-react';
 import { BudgetState, SmartReminderConfig } from '../types';
 
 interface SmartReminderBannerProps {
@@ -29,20 +29,21 @@ export const SmartReminderBanner: React.FC<SmartReminderBannerProps> = ({
 
   if (!config.enabled || isDismissed) return null;
 
-  // Calculate hours since last expense
-  const lastExpenseTime = config.lastExpenseLogged ? new Date(config.lastExpenseLogged).getTime() : Date.now() - 86400000 * 2;
-  const hoursSinceExpense = Math.floor((Date.now() - lastExpenseTime) / (1000 * 60 * 60));
-  
-  const todayStr = new Date().toISOString().split('T')[0];
-  const loggedNoExpenseToday = config.lastNoExpenseLoggedDate === todayStr;
+  const lastExpenseIso = config.lastExpenseLogged || config.lastExpenseLoggedDate;
+  const lastExpenseTime = lastExpenseIso
+    ? new Date(lastExpenseIso).getTime()
+    : Date.now() - 86400000 * 2;
+  const hoursSinceExpense = Math.max(0, Math.floor((Date.now() - lastExpenseTime) / (1000 * 60 * 60)));
 
-  // Check if reminder is triggered (e.g. > threshold or no expense today)
+  const todayStr = new Date().toISOString().split('T')[0];
+  const loggedNoExpenseToday =
+    config.lastNoExpenseLoggedDate === todayStr || config.lastExpenseLoggedDate === todayStr;
+
   const isTriggered = hoursSinceExpense >= config.inactivityThresholdHours && !loggedNoExpenseToday;
 
   return (
-    <div className="w-full bg-white text-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-xs animate-fadeIn relative z-30">
-      <div className="max-w-xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-        
+    <div className="w-full bg-white text-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-xs animate-fadeIn relative z-20">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         {/* Left Info & Streak */}
         <div className="flex items-start space-x-3 w-full sm:w-auto">
           <div className="p-2 bg-emerald-50 text-emerald-700 rounded-xl border border-emerald-200/60 shrink-0">
@@ -51,28 +52,34 @@ export const SmartReminderBanner: React.FC<SmartReminderBannerProps> = ({
           <div>
             <div className="flex items-center space-x-2">
               <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                Rappel Intelligent
-                <span className="bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] px-2 py-0.5 rounded-full font-mono font-bold flex items-center gap-1">
+                <span>Suivi Quotidien</span>
+                <span className="bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] px-2 py-0.5 rounded-md font-mono font-bold flex items-center gap-1">
                   <Flame className="w-3 h-3 text-amber-500 fill-amber-500" />
-                  {config.consecutiveStreakDays || 1}j de suite
+                  {config.consecutiveStreakDays || 1}j de série
                 </span>
               </h4>
             </div>
 
             <p className="text-[11px] text-slate-600 mt-0.5 leading-snug">
               {isTriggered ? (
-                <>Dernière dépense enregistrée il y a <span className="font-semibold text-emerald-800 underline">{hoursSinceExpense}h</span>. Un nouvel achat à consigner ?</>
+                <>
+                  Dernière opération il y a{' '}
+                  <span className="font-semibold text-emerald-800 underline">
+                    {hoursSinceExpense}h
+                  </span>
+                  . Une dépense à noter aujourd'hui ?
+                </>
               ) : loggedNoExpenseToday ? (
-                <>Journée validée sans dépense. Suivi à jour ! 🎉</>
+                <>Journée pointée et suivi budgétaire à jour.</>
               ) : (
-                <>Suivi actif. N'hésitez pas à consigner vos opérations quotidiennes.</>
+                <>Suivi actif. Consignez vos dépenses du jour en un clic.</>
               )}
             </p>
           </div>
         </div>
 
         {/* Right Action Buttons */}
-        <div className="flex items-center space-x-2 w-full sm:w-auto justify-end">
+        <div className="flex items-center space-x-2 w-full sm:w-auto justify-end shrink-0">
           {!loggedNoExpenseToday && (
             <>
               <button
@@ -110,7 +117,6 @@ export const SmartReminderBanner: React.FC<SmartReminderBannerProps> = ({
             <X className="w-4 h-4" />
           </button>
         </div>
-
       </div>
 
       {/* Reminder Settings Modal */}
@@ -120,7 +126,7 @@ export const SmartReminderBanner: React.FC<SmartReminderBannerProps> = ({
             <div className="flex justify-between items-center pb-2 border-b border-slate-100">
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-emerald-600" />
-                Rappel Intelligent
+                Paramètres du Rappel Quotidien
               </h3>
               <button
                 onClick={() => setIsSettingsOpen(false)}
@@ -132,12 +138,12 @@ export const SmartReminderBanner: React.FC<SmartReminderBannerProps> = ({
 
             <div className="space-y-3">
               <label className="flex items-center justify-between text-xs font-medium text-slate-700">
-                <span>Activer le rappel intelligent</span>
+                <span>Activer le rappel quotidien</span>
                 <input
                   type="checkbox"
                   checked={config.enabled}
                   onChange={(e) => onUpdateConfig?.({ enabled: e.target.checked })}
-                  className="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500"
+                  className="w-4 h-4 accent-emerald-600 rounded focus:ring-emerald-500"
                 />
               </label>
 
@@ -147,7 +153,9 @@ export const SmartReminderBanner: React.FC<SmartReminderBannerProps> = ({
                 </label>
                 <select
                   value={config.inactivityThresholdHours}
-                  onChange={(e) => onUpdateConfig?.({ inactivityThresholdHours: Number(e.target.value) })}
+                  onChange={(e) =>
+                    onUpdateConfig?.({ inactivityThresholdHours: Number(e.target.value) })
+                  }
                   className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold"
                 >
                   <option value={8}>8 heures d'inactivité</option>
@@ -159,7 +167,7 @@ export const SmartReminderBanner: React.FC<SmartReminderBannerProps> = ({
               </div>
 
               <div className="p-3 bg-emerald-50 rounded-2xl border border-emerald-100 text-[11px] text-emerald-800">
-                💡 **Mode Proactif :** L'application calcule automatiquement l'heure de votre dernière dépense et vous affiche une alerte discrète si vous oubliez de mettre à jour vos comptes.
+                Mode Proactif : l'application suit votre série de jours consécutifs et vous rappelle de pointer vos dépenses ou vos journées à 0 dépense.
               </div>
             </div>
 

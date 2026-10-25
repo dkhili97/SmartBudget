@@ -43,7 +43,42 @@ export interface SmartReminderConfig {
   lastAppOpen: string;
   lastExpenseLogged: string;
   consecutiveStreakDays: number;
+  lastAppOpenDate?: string;
+  lastExpenseLoggedDate?: string;
   lastNoExpenseLoggedDate?: string;
+}
+
+export interface GitHubUpdateConfig {
+  repoUrl: string; // e.g. "karim/smartbudget-mobile" or full GitHub URL
+  branch: string; // e.g. "main"
+  autoCheckOnStartup: boolean;
+  lastInstalledVersion?: string;
+  lastInstalledBuildHash?: string;
+  lastInstalledCommitSha?: string;
+  lastInstalledCommitMsg?: string;
+  lastCheckedAt?: string;
+}
+
+export interface AppUpdateInfo {
+  hasUpdate: boolean;
+  updateSource: 'github' | 'server' | 'both' | 'none';
+  version: string;
+  buildNumber?: number;
+  buildHash: string;
+  lastModified?: string;
+  releaseNotes: string[];
+  githubCommit?: {
+    sha: string;
+    shortSha: string;
+    message: string;
+    author: string;
+    date: string;
+    url: string;
+    repoFullName: string;
+    branch: string;
+  } | null;
+  githubError?: string | null;
+  checkedAt: string;
 }
 
 export interface UserAccount {
@@ -161,6 +196,7 @@ export interface BudgetState {
   selectedPeriodMonth?: string; // YYYY-MM
   lastUpdated: string;
   reminderConfig?: SmartReminderConfig;
+  githubUpdateConfig?: GitHubUpdateConfig;
   userAccount?: UserAccount;
   strategyLogs?: StrategyLog[];
   advisorLogs?: AdvisorLog[];

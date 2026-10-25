@@ -39,7 +39,7 @@ export const Navigation: React.FC<NavigationProps> = ({
 
   return (
     <nav className="bg-white/95 backdrop-blur-md border-t border-slate-200/80 text-slate-500 py-1.5 px-2 fixed bottom-0 left-0 right-0 z-40 shadow-lg">
-      <div className="max-w-md mx-auto flex items-center overflow-x-auto space-x-1.5 px-1 py-0.5 scrollbar-none scroll-smooth">
+      <div className="max-w-3xl mx-auto flex items-center justify-between sm:justify-around overflow-x-auto space-x-1.5 px-1 py-0.5 scrollbar-none scroll-smooth">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;

@@ -148,12 +148,10 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              if (window.confirm(`Supprimer l'archive du projet ${proj.periodMonth} ?`)) {
-                                onDeletePeriodArchive(proj.archiveId!);
-                              }
+                              onDeletePeriodArchive(proj.archiveId!);
                             }}
                             className="p-1 hover:bg-slate-600 rounded text-slate-400 hover:text-rose-400"
-                            title="Supprimer ce projet"
+                            title="Supprimer ce projet archivé"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -184,9 +182,9 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                       setIsDropdownOpen(false);
                       onOpenPosteRolloverModal();
                     }}
-                    className="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-blue-400 hover:bg-blue-950/50 flex items-center space-x-2"
+                    className="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-teal-300 hover:bg-teal-950/50 flex items-center space-x-2"
                   >
-                    <Layers className="w-4 h-4 text-blue-400" />
+                    <Layers className="w-4 h-4 text-teal-400" />
                     <span>🔄 Reporter le Reste d'un Ancien Poste</span>
                   </button>
                 )}
@@ -222,10 +220,10 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           {onOpenPosteRolloverModal && unifiedProjects.length > 1 && (
             <button
               onClick={onOpenPosteRolloverModal}
-              className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-blue-400 border border-blue-500/30 rounded-2xl text-xs font-bold flex items-center justify-center space-x-1.5 transition-all active:scale-95"
+              className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-teal-300 border border-teal-500/40 rounded-2xl text-xs font-bold flex items-center justify-center space-x-1.5 transition-all active:scale-95"
               title="Reporter le solde non dépensé d'un poste d'un ancien projet"
             >
-              <Layers className="w-3.5 h-3.5 text-blue-400" />
+              <Layers className="w-3.5 h-3.5 text-teal-400" />
               <span className="hidden sm:inline">Reporter Reste Ancien Poste</span>
               <span className="sm:hidden">Report Poste</span>
             </button>
@@ -342,7 +340,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           </div>
         </div>
 
-        {/* Card 3: Solde Restant */}
+        {/* Card 3: Solde Restant & Budget Journalier Conseillé */}
         <div className="p-4 rounded-2xl bg-emerald-900/40 border border-emerald-600/50 space-y-1">
           <div className="flex items-center justify-between text-emerald-300">
             <span className="text-[10px] font-bold uppercase tracking-wider">Solde Restant Dispo</span>
@@ -351,9 +349,14 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           <div className="text-xl font-black text-emerald-300 font-mono">
             {metrics.remaining.income.toLocaleString()} <span className="text-xs">{currency}</span>
           </div>
-          <p className="text-[10px] text-emerald-200">
-            {metrics.remaining.income >= 0 ? '✅ Budget maîtrisé' : '⚠️ Dépassement détecté'}
-          </p>
+          <div className="flex items-center justify-between text-[10px] text-emerald-200 pt-0.5">
+            <span>{metrics.remaining.income >= 0 ? 'Budget maîtrisé' : 'Dépassement'}</span>
+            {metrics.remaining.income > 0 && (
+              <span className="font-mono font-bold text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded-md border border-emerald-700/50">
+                ~{Math.round(metrics.remaining.income / Math.max(1, metrics.timing.daysRemaining))} {currency}/j
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </div>

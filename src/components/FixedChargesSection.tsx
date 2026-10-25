@@ -54,18 +54,18 @@ export const FixedChargesSection: React.FC<FixedChargesSectionProps> = ({
   };
 
   return (
-    <div className="p-5 sm:p-6 rounded-[28px] bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 border border-slate-800 text-white shadow-lg space-y-5">
+    <div className="p-5 sm:p-6 rounded-[28px] bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 border border-slate-800 text-white shadow-lg space-y-5">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800/80 pb-4">
         <div>
           <div className="flex items-center space-x-2">
-            <span className="p-1.5 bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-xl font-bold">
+            <span className="p-1.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-xl font-bold">
               <FileText className="w-4 h-4" />
             </span>
             <h3 className="text-base font-bold text-white tracking-tight">
               Rubrique Charges & Factures Fixes
             </h3>
-            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">
+            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
               {fixedItems.length} Engagements
             </span>
           </div>

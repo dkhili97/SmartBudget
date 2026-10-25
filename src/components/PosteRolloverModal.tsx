@@ -89,14 +89,8 @@ export const PosteRolloverModal: React.FC<PosteRolloverModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const val = parseFloat(amount);
-    if (!val || val <= 0) {
-      alert('Veuillez saisir un montant de report valide.');
-      return;
-    }
-    if (!selectedSourceItem || !selectedTargetItemId) {
-      alert('Veuillez sélectionner le poste source et le poste cible.');
-      return;
-    }
+    if (!val || val <= 0) return;
+    if (!selectedSourceItem || !selectedTargetItemId) return;
 
     onApplyPosteRollover(
       selectedArchive?.periodMonth || 'Ancien Projet',
@@ -118,7 +112,7 @@ export const PosteRolloverModal: React.FC<PosteRolloverModalProps> = ({
         {/* Header */}
         <div className="flex justify-between items-start pb-3 border-b border-slate-100">
           <div className="flex items-center space-x-3">
-            <div className="p-2.5 rounded-2xl bg-blue-50 text-blue-700 border border-blue-200">
+            <div className="p-2.5 rounded-2xl bg-teal-50 text-teal-700 border border-teal-200">
               <Layers className="w-6 h-6" />
             </div>
             <div>
@@ -151,7 +145,7 @@ export const PosteRolloverModal: React.FC<PosteRolloverModalProps> = ({
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
             {/* Info notice about clean identification */}
-            <div className="p-3 bg-blue-50/70 border border-blue-200/80 rounded-2xl text-[11px] text-blue-900 leading-relaxed font-medium">
+            <div className="p-3 bg-teal-50/70 border border-teal-200/80 rounded-2xl text-[11px] text-teal-900 leading-relaxed font-medium">
               💡 <strong>Reste de l'Ancien Budget :</strong> Le montant transféré est clairement identifié comme reliquat reporté (+{amount || 0} {currency}). Il augmente la capacité de dépense de votre poste sans apparaître comme un surplus négatif.
             </div>
 
@@ -163,7 +157,7 @@ export const PosteRolloverModal: React.FC<PosteRolloverModalProps> = ({
               <select
                 value={selectedSourcePeriod}
                 onChange={(e) => handleSourcePeriodChange(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white"
               >
                 {archives.map((a) => (
                   <option key={a.id} value={a.periodMonth}>
@@ -189,7 +183,7 @@ export const PosteRolloverModal: React.FC<PosteRolloverModalProps> = ({
                       onClick={() => handleSelectSourceItem(item.id)}
                       className={`p-2 rounded-xl text-left border flex items-center justify-between transition-all ${
                         selectedSourceItemId === item.id
-                          ? 'border-blue-500 bg-blue-50/80 text-blue-950 font-bold shadow-xs'
+                          ? 'border-teal-500 bg-teal-50/80 text-teal-950 font-bold shadow-xs'
                           : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                       }`}
                     >
@@ -199,7 +193,7 @@ export const PosteRolloverModal: React.FC<PosteRolloverModalProps> = ({
                         </span>
                         <span className="text-xs">{item.name}</span>
                       </div>
-                      <span className="text-[11px] font-mono font-bold text-blue-700">
+                      <span className="text-[11px] font-mono font-bold text-teal-700">
                         +{item.remainingRest.toFixed(2)} {currency} restant
                       </span>
                     </button>
@@ -216,7 +210,7 @@ export const PosteRolloverModal: React.FC<PosteRolloverModalProps> = ({
               <select
                 value={selectedTargetItemId}
                 onChange={(e) => setSelectedTargetItemId(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white"
               >
                 {budgetData.items.map((item) => (
                   <option key={item.id} value={item.id}>
@@ -240,7 +234,7 @@ export const PosteRolloverModal: React.FC<PosteRolloverModalProps> = ({
                   required
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
                 <span className="text-xs font-bold text-slate-600">{currency}</span>
                 {selectedSourceItem && (
@@ -265,11 +259,11 @@ export const PosteRolloverModal: React.FC<PosteRolloverModalProps> = ({
                   {activeItemsWithRollover.map((i) => (
                     <div
                       key={i.id}
-                      className="p-1.5 bg-blue-50/50 border border-blue-100 rounded-lg flex items-center justify-between text-[11px]"
+                      className="p-1.5 bg-teal-50/50 border border-teal-100 rounded-lg flex items-center justify-between text-[11px]"
                     >
                       <div>
                         <span className="font-bold text-slate-800">{i.name}</span>
-                        <span className="text-[10px] text-blue-700 ml-1.5 font-mono">
+                        <span className="text-[10px] text-teal-700 ml-1.5 font-mono">
                           +{i.carriedOverBudget} {currency} ({i.carriedOverSource || 'Report'})
                         </span>
                       </div>
@@ -299,7 +293,7 @@ export const PosteRolloverModal: React.FC<PosteRolloverModalProps> = ({
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md flex items-center space-x-1.5"
+                className="px-5 py-2 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs shadow-md flex items-center space-x-1.5"
               >
                 <CornerDownRight className="w-4 h-4" />
                 <span>Confirmer le Report du Poste</span>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Plus, CheckCircle2 } from 'lucide-react';
-import { BudgetState, CategoryType, StrategyType, AIAuditResult, CustomRatios, UserAccount, SmartReminderConfig, AdvisorLog, AuditLog, ExpensePreset, Transaction, BudgetItem, MonthlyReportArchive } from './types';
-import { loadBudgetState, saveBudgetState, resetBudgetState, checkAndPerform12hBackup, getAutoBackups, getUnifiedProjectList } from './lib/storage';
+import { BudgetState, CategoryType, StrategyType, AIAuditResult, CustomRatios, UserAccount, SmartReminderConfig, AdvisorLog, AuditLog, ExpensePreset, Transaction, BudgetItem, MonthlyReportArchive, AppUpdateInfo, GitHubUpdateConfig } from './types';
+import { loadBudgetState, saveBudgetState, resetBudgetState, checkAndPerform12hBackup, getAutoBackups, getUnifiedProjectList, performCleanAppUpdate } from './lib/storage';
 import { auth, onAuthStateChanged, saveUserBudgetToFirestore, loadUserBudgetFromFirestore, subscribeToUserBudget } from './lib/firebase';
 import { MobileHeader } from './components/MobileHeader';
 import { Navigation, TabType } from './components/Navigation';
@@ -46,8 +46,11 @@ export default function App() {
   const [appliedNotice, setAppliedNotice] = useState<string | null>(null);
 
   // Version and Update state
-  const [appVersion, setAppVersion] = useState<string>('1.2.5');
+  const [appVersion, setAppVersion] = useState<string>('1.4.0');
+  const [currentBuildHash, setCurrentBuildHash] = useState<string>('');
   const [hasUpdateAvailable, setHasUpdateAvailable] = useState<boolean>(false);
+  const [updateInfo, setUpdateInfo] = useState<AppUpdateInfo | null>(null);
+  const [isCheckingUpdate, setIsCheckingUpdate] = useState<boolean>(false);
   const [dismissedBanner, setDismissedBanner] = useState<boolean>(false);
 
   // Flag to avoid recursive save during initial cloud load
@@ -185,11 +188,18 @@ export default function App() {
 
   // Sync state changes with LocalStorage and Firebase Firestore
   useEffect(() => {
-    const updatedData = {
+    const nowIso = new Date().toISOString();
+    const updatedData: BudgetState = {
       ...budgetData,
       reminderConfig: {
+        enabled: true,
+        inactivityThresholdHours: 18,
+        dailyCheckinTime: '20:00',
+        lastAppOpen: nowIso,
+        lastExpenseLogged: budgetData.reminderConfig?.lastExpenseLogged || nowIso,
+        consecutiveStreakDays: budgetData.reminderConfig?.consecutiveStreakDays || 1,
         ...budgetData.reminderConfig,
-        lastAppOpenDate: new Date().toISOString().substring(0, 10),
+        lastAppOpenDate: nowIso.substring(0, 10),
       },
     };
     saveBudgetState(updatedData);
@@ -228,36 +238,170 @@ export default function App() {
     }
   };
 
-  // Periodic Version Check Endpoint Polling
-  useEffect(() => {
-    const checkVersion = async () => {
-      try {
-        const res = await fetch('/api/app/version');
-        if (res.ok) {
-          const data = await res.json();
-          if (data.version && data.version !== appVersion) {
-            setAppVersion(data.version);
-            setHasUpdateAvailable(true);
-          } else if (data.hasUpdate) {
-            setHasUpdateAvailable(true);
+  // Comprehensive GitHub + Server Update Checker
+  const handleCheckForUpdates = async (
+    customRepo?: string,
+    customBranch?: string,
+    openModalOnCheck = false
+  ): Promise<AppUpdateInfo | null> => {
+    setIsCheckingUpdate(true);
+    if (openModalOnCheck) {
+      setIsApkModalOpen(true);
+    }
+
+    const ghConf = budgetData.githubUpdateConfig;
+    const repoToUse = customRepo !== undefined ? customRepo : (ghConf?.repoUrl || '');
+    const branchToUse = customBranch !== undefined ? customBranch : (ghConf?.branch || 'main');
+
+    try {
+      const res = await fetch('/api/app/check-github-update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          repoUrl: repoToUse,
+          branch: branchToUse,
+          installedVersion: ghConf?.lastInstalledVersion || appVersion,
+          installedBuildHash: ghConf?.lastInstalledBuildHash || currentBuildHash,
+          installedCommitSha: ghConf?.lastInstalledCommitSha || '',
+        }),
+      });
+
+      if (res.ok) {
+        const data: AppUpdateInfo = await res.json();
+        setUpdateInfo(data);
+        if (data.version) setAppVersion(data.version);
+        if (data.buildHash) setCurrentBuildHash(data.buildHash);
+
+        // First-time baseline registration so we don't false-alarm before any change happens
+        if (!ghConf?.lastInstalledBuildHash && data.buildHash) {
+          setBudgetData((prev) => ({
+            ...prev,
+            githubUpdateConfig: {
+              repoUrl: repoToUse,
+              branch: branchToUse,
+              autoCheckOnStartup: prev.githubUpdateConfig?.autoCheckOnStartup ?? true,
+              ...prev.githubUpdateConfig,
+              lastInstalledVersion: data.version,
+              lastInstalledBuildHash: data.buildHash,
+              ...(data.githubCommit?.sha && !prev.githubUpdateConfig?.lastInstalledCommitSha
+                ? { lastInstalledCommitSha: data.githubCommit.sha, lastInstalledCommitMsg: data.githubCommit.message }
+                : {}),
+              lastCheckedAt: data.checkedAt,
+            },
+          }));
+        } else {
+          setBudgetData((prev) => ({
+            ...prev,
+            githubUpdateConfig: {
+              repoUrl: repoToUse,
+              branch: branchToUse,
+              autoCheckOnStartup: prev.githubUpdateConfig?.autoCheckOnStartup ?? true,
+              ...prev.githubUpdateConfig,
+              lastCheckedAt: data.checkedAt,
+            },
+          }));
+        }
+
+        if (data.hasUpdate) {
+          setHasUpdateAvailable(true);
+          setDismissedBanner(false);
+          setAppliedNotice(
+            `🚀 Nouvelle mise à jour détectée (v${data.version}${
+              data.githubCommit ? ` • Commit ${data.githubCommit.shortSha}` : ''
+            }) !`
+          );
+          setTimeout(() => setAppliedNotice(null), 5000);
+        } else if (openModalOnCheck) {
+          setAppliedNotice('✅ Votre application est à jour avec la dernière version.');
+          setTimeout(() => setAppliedNotice(null), 3500);
+        }
+
+        return data;
+      }
+    } catch (err) {
+      console.warn('Server update check failed, attempting direct GitHub client fallback:', err);
+      // Direct client-side GitHub check fallback for local phone / offline server mode
+      if (repoToUse) {
+        const ghMatch = repoToUse.match(/(?:github\.com\/|^)([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+?)(?:\.git|\/|$)/i);
+        if (ghMatch) {
+          const [, owner, repo] = ghMatch;
+          try {
+            const ghRes = await fetch(
+              `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/commits/${encodeURIComponent(branchToUse || 'main')}`
+            );
+            if (ghRes.ok) {
+              const commitData = await ghRes.json();
+              const remoteSha = commitData.sha || '';
+              const hasNewSha = Boolean(
+                remoteSha && ghConf?.lastInstalledCommitSha && remoteSha !== ghConf.lastInstalledCommitSha
+              );
+              const fallbackInfo: AppUpdateInfo = {
+                hasUpdate: hasNewSha,
+                updateSource: hasNewSha ? 'github' : 'none',
+                version: appVersion,
+                buildHash: currentBuildHash || 'local',
+                releaseNotes: [
+                  `GitHub [${owner}/${repo}@${branchToUse}] (${remoteSha.substring(0, 7)}) : ${
+                    commitData.commit?.message || 'Commit GitHub'
+                  }`,
+                ],
+                githubCommit: {
+                  sha: remoteSha,
+                  shortSha: remoteSha.substring(0, 7),
+                  message: commitData.commit?.message || 'Mise à jour GitHub',
+                  author: commitData.commit?.author?.name || owner,
+                  date: commitData.commit?.author?.date || new Date().toISOString(),
+                  url: commitData.html_url || `https://github.com/${owner}/${repo}`,
+                  repoFullName: `${owner}/${repo}`,
+                  branch: branchToUse || 'main',
+                },
+                checkedAt: new Date().toISOString(),
+              };
+              setUpdateInfo(fallbackInfo);
+              if (hasNewSha) {
+                setHasUpdateAvailable(true);
+                setDismissedBanner(false);
+              }
+              return fallbackInfo;
+            }
+          } catch {
+            // Ignore offline fallback error
           }
         }
-      } catch (err) {
-        console.error('Failed to check version:', err);
       }
-    };
+    } finally {
+      setIsCheckingUpdate(false);
+    }
+    return null;
+  };
 
-    checkVersion();
-    const interval = setInterval(checkVersion, 30000); // Check every 30 seconds
+  // Startup & periodic version check
+  useEffect(() => {
+    handleCheckForUpdates(undefined, undefined, false);
+    const interval = setInterval(() => {
+      handleCheckForUpdates(undefined, undefined, false);
+    }, 45000);
     return () => clearInterval(interval);
-  }, [appVersion]);
+  }, []);
+
+  const handleSaveGithubConfig = (newConf: Partial<GitHubUpdateConfig>) => {
+    setBudgetData((prev) => ({
+      ...prev,
+      githubUpdateConfig: {
+        repoUrl: prev.githubUpdateConfig?.repoUrl || '',
+        branch: prev.githubUpdateConfig?.branch || 'main',
+        autoCheckOnStartup: prev.githubUpdateConfig?.autoCheckOnStartup ?? true,
+        ...prev.githubUpdateConfig,
+        ...newConf,
+      },
+    }));
+  };
 
   const handleTriggerTestUpdate = async () => {
     try {
       const res = await fetch('/api/app/trigger-update', { method: 'POST' });
       if (res.ok) {
-        const data = await res.json();
-        setAppVersion(data.versionData.version);
+        await handleCheckForUpdates(undefined, undefined, false);
         setHasUpdateAvailable(true);
         setDismissedBanner(false);
       }
@@ -266,9 +410,21 @@ export default function App() {
     }
   };
 
-  const handleSyncUpdate = () => {
+  const handlePerformAppUpdate = async () => {
     setHasUpdateAvailable(false);
-    window.location.reload();
+    if (auth.currentUser) {
+      try {
+        await saveUserBudgetToFirestore(auth.currentUser.uid, budgetData);
+      } catch (e) {
+        console.warn('Pre-update cloud sync warning:', e);
+      }
+    }
+    await performCleanAppUpdate(budgetData, {
+      version: updateInfo?.version || appVersion,
+      buildHash: updateInfo?.buildHash || currentBuildHash,
+      commitSha: updateInfo?.githubCommit?.sha,
+      commitMsg: updateInfo?.githubCommit?.message,
+    });
   };
 
   // Handlers
@@ -445,7 +601,13 @@ export default function App() {
         transactions: [newTx, ...prev.transactions],
         strategyLogs: newLogs,
         reminderConfig: {
+          enabled: true,
+          inactivityThresholdHours: 18,
+          dailyCheckinTime: '20:00',
+          consecutiveStreakDays: (prev.reminderConfig?.consecutiveStreakDays || 1),
           ...prev.reminderConfig,
+          lastExpenseLogged: new Date().toISOString(),
+          lastAppOpen: new Date().toISOString(),
           lastExpenseLoggedDate: today,
           lastAppOpenDate: today,
         },
@@ -523,13 +685,38 @@ export default function App() {
   };
 
   const handleMarkNoExpenseToday = () => {
-    const today = new Date().toISOString().substring(0, 10);
+    const nowIso = new Date().toISOString();
+    const today = nowIso.substring(0, 10);
     setBudgetData((prev) => ({
       ...prev,
       reminderConfig: {
+        enabled: true,
+        inactivityThresholdHours: 18,
+        dailyCheckinTime: '20:00',
+        lastAppOpen: nowIso,
         ...prev.reminderConfig,
+        lastExpenseLogged: nowIso,
         lastExpenseLoggedDate: today,
-        consecutiveStreakDays: prev.reminderConfig.consecutiveStreakDays + 1,
+        lastNoExpenseLoggedDate: today,
+        consecutiveStreakDays: (prev.reminderConfig?.consecutiveStreakDays || 1) + 1,
+      },
+    }));
+    setAppliedNotice('✅ Journée sans dépense validée ! +1 jour de série.');
+    setTimeout(() => setAppliedNotice(null), 3500);
+  };
+
+  const handleUpdateReminderConfig = (newConfig: Partial<SmartReminderConfig>) => {
+    setBudgetData((prev) => ({
+      ...prev,
+      reminderConfig: {
+        enabled: true,
+        inactivityThresholdHours: 18,
+        dailyCheckinTime: '20:00',
+        lastAppOpen: new Date().toISOString(),
+        lastExpenseLogged: new Date().toISOString(),
+        consecutiveStreakDays: 1,
+        ...prev.reminderConfig,
+        ...newConfig,
       },
     }));
   };
@@ -1095,11 +1282,11 @@ export default function App() {
   };
 
   const handleReset = () => {
-    if (window.confirm('⚠️ VOULEZ-VOUS VRAIMENT RÉINITIALISER TOUTES LES DONNÉES DE VOTRE BUDGET ?\n\nCette action est irréversible.')) {
-      const reset = resetBudgetState();
-      setBudgetData(reset);
-      setAuditResult(null);
-    }
+    const reset = resetBudgetState();
+    setBudgetData(reset);
+    setAuditResult(null);
+    setAppliedNotice('🔄 Données réinitialisées aux valeurs par défaut.');
+    setTimeout(() => setAppliedNotice(null), 3500);
   };
 
   const handleOpenQuickAdd = (category?: CategoryType, itemId?: string, initialType: 'expense' | 'income' = 'expense') => {
@@ -1124,15 +1311,21 @@ export default function App() {
       {hasUpdateAvailable && !dismissedBanner && (
         <UpdateNotificationBanner
           version={appVersion}
-          onRefresh={handleSyncUpdate}
+          updateInfo={updateInfo}
+          onRefresh={handlePerformAppUpdate}
           onDismiss={() => setDismissedBanner(true)}
           onOpenMobileModal={() => setIsApkModalOpen(true)}
         />
       )}
 
-      {/* Mobile Frame Container Option */}
-      <div className={isMobileFrame ? 'max-w-md mx-auto my-0 sm:my-6 w-full shadow-2xl rounded-none sm:rounded-[40px] overflow-hidden border-0 sm:border-[8px] border-emerald-950 bg-slate-50 min-h-screen sm:min-h-[844px] flex flex-col relative' : 'w-full max-w-lg mx-auto min-h-screen flex flex-col relative bg-slate-50'}>
-        
+      {/* Responsive Container or Mobile Frame Preview */}
+      <div
+        className={
+          isMobileFrame
+            ? 'max-w-md mx-auto my-0 sm:my-6 w-full shadow-2xl rounded-none sm:rounded-[40px] overflow-hidden border-0 sm:border-[8px] border-emerald-950 bg-slate-50 min-h-screen sm:min-h-[844px] flex flex-col relative'
+            : 'w-full max-w-5xl mx-auto min-h-screen flex flex-col relative bg-slate-50'
+        }
+      >
         {/* Header */}
         <MobileHeader
           budgetData={budgetData}
@@ -1144,13 +1337,15 @@ export default function App() {
           onOpenProjectsManager={() => setIsProjectsManagerOpen(true)}
           onOpenWalletTransfer={() => setIsWalletModalOpen(true)}
           onOpenBackupManager={() => setIsBackupModalOpen(true)}
+          onQuickCheckUpdate={() => handleCheckForUpdates(undefined, undefined, true)}
+          isCheckingUpdate={isCheckingUpdate}
           hasUpdateAvailable={hasUpdateAvailable}
           isMobileFrame={isMobileFrame}
           onToggleFrame={() => setIsMobileFrame((prev) => !prev)}
         />
 
         {/* Content Area */}
-        <main className="flex-1 p-4 overflow-y-auto space-y-4">
+        <main className="flex-1 p-3.5 sm:p-6 overflow-y-auto space-y-4">
           {/* Dashboard Header with Budget Date selector and New Budget Project button */}
           <DashboardHeader
             budgetData={budgetData}
@@ -1167,11 +1362,12 @@ export default function App() {
             budgetData={budgetData}
             onOpenQuickAdd={() => handleOpenQuickAdd()}
             onMarkNoExpenseToday={handleMarkNoExpenseToday}
+            onUpdateConfig={handleUpdateReminderConfig}
           />
 
           {/* Toast / Notification when AI adjustment is applied */}
           {appliedNotice && (
-            <div className="p-3.5 bg-emerald-700 text-white font-semibold text-xs rounded-2xl shadow-lg flex items-center gap-2 animate-bounce">
+            <div className="p-3.5 bg-emerald-700 text-white font-semibold text-xs rounded-2xl shadow-lg flex items-center gap-2 animate-fadeIn">
               <CheckCircle2 className="w-4 h-4 text-emerald-200 shrink-0" />
               <span>{appliedNotice}</span>
             </div>
@@ -1246,7 +1442,7 @@ export default function App() {
         {/* Floating Quick Add Button (FAB) */}
         <button
           onClick={() => handleOpenQuickAdd()}
-          className="fixed bottom-20 right-4 sm:right-auto sm:translate-x-[180px] z-40 bg-emerald-600 hover:bg-emerald-700 text-white p-3.5 rounded-full shadow-lg shadow-emerald-900/20 flex items-center justify-center transition-all hover:scale-105 active:scale-95 border border-emerald-500"
+          className="fixed bottom-20 right-4 sm:right-8 z-40 bg-emerald-600 hover:bg-emerald-700 text-white p-3.5 rounded-full shadow-lg shadow-emerald-900/20 flex items-center justify-center transition-all hover:scale-105 active:scale-95 border border-emerald-500"
           title="Ajouter une dépense rapide"
         >
           <Plus className="w-6 h-6 stroke-[2.5]" />
@@ -1294,6 +1490,13 @@ export default function App() {
         isOpen={isApkModalOpen}
         onClose={() => setIsApkModalOpen(false)}
         currentVersion={appVersion}
+        currentBuildHash={currentBuildHash}
+        githubConfig={budgetData.githubUpdateConfig}
+        updateInfo={updateInfo}
+        isCheckingUpdate={isCheckingUpdate}
+        onCheckUpdate={(repo, branch) => handleCheckForUpdates(repo, branch, false)}
+        onPerformUpdate={handlePerformAppUpdate}
+        onSaveGithubConfig={handleSaveGithubConfig}
         onTriggerTestUpdate={handleTriggerTestUpdate}
       />
 

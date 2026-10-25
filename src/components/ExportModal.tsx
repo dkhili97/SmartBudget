@@ -24,9 +24,6 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   if (!isOpen) return null;
 
   const handlePrintReport = (type: 'plan' | 'track') => {
-    const printWindow = window.open('', '_blank');
-    if (!printWindow) return;
-
     const title = type === 'plan' ? 'Rapport de Planification Budgétaire' : 'Rapport de Suivi & Transactions';
 
     let contentHtml = `
@@ -109,12 +106,18 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       </html>
     `;
 
-    printWindow.document.write(contentHtml);
-    printWindow.document.close();
-    printWindow.focus();
-    setTimeout(() => {
-      printWindow.print();
-    }, 300);
+    // Safe printable HTML download/print compatible with mobile & iframe
+    const blob = new Blob([contentHtml], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute(
+      'download',
+      `SmartBudget_${type === 'plan' ? 'Planification' : 'Transactions'}_${new Date().toISOString().split('T')[0]}.html`
+    );
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   const handleDownloadCSV = () => {
@@ -164,7 +167,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       <div className="bg-white border border-slate-100 text-slate-800 w-full max-w-lg rounded-[32px] shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-center pb-3 border-b border-slate-100">
           <div className="flex items-center space-x-2">
-            <Download className="w-5 h-5 text-indigo-600" />
+            <Download className="w-5 h-5 text-emerald-600" />
             <h2 className="text-base font-bold text-slate-900">Centre de Rapports & Sauvegardes</h2>
           </div>
           <button onClick={onClose} className="p-1 rounded-full text-slate-400 hover:text-slate-700 transition-colors">
@@ -175,21 +178,21 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         {/* Print Reports */}
         <div className="space-y-2">
           <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-            1. Rapports Imprimables / PDF
+            1. Rapports Imprimables / HTML
           </h3>
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={() => handlePrintReport('plan')}
-              className="p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-2xl text-left flex items-center space-x-2 text-xs font-bold transition-all text-slate-700"
+              className="p-3 bg-slate-50 hover:bg-emerald-50/70 border border-slate-200 hover:border-emerald-200 rounded-2xl text-left flex items-center space-x-2 text-xs font-bold transition-all text-slate-700"
             >
-              <Printer className="w-4 h-4 text-purple-600 shrink-0" />
+              <Printer className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>Rapport Planification</span>
             </button>
             <button
               onClick={() => handlePrintReport('track')}
-              className="p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-2xl text-left flex items-center space-x-2 text-xs font-bold transition-all text-slate-700"
+              className="p-3 bg-slate-50 hover:bg-teal-50/70 border border-slate-200 hover:border-teal-200 rounded-2xl text-left flex items-center space-x-2 text-xs font-bold transition-all text-slate-700"
             >
-              <FileText className="w-4 h-4 text-sky-600 shrink-0" />
+              <FileText className="w-4 h-4 text-teal-600 shrink-0" />
               <span>Rapport Suivi</span>
             </button>
           </div>
@@ -290,21 +293,21 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         {onOpenMobileModal && (
           <div className="pt-2 border-t border-slate-100 space-y-2">
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-              4. Application Mobile & Notifications
+              4. Application Mobile & Mises à Jour GitHub
             </h3>
             <button
               onClick={() => {
                 onClose();
                 onOpenMobileModal();
               }}
-              className="w-full p-3 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-2xl text-left flex items-center justify-between text-xs font-bold transition-all text-indigo-900"
+              className="w-full p-3 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-2xl text-left flex items-center justify-between text-xs font-bold transition-all text-emerald-950"
             >
               <div className="flex items-center space-x-2">
-                <Smartphone className="w-4 h-4 text-indigo-600 shrink-0" />
-                <span>Exporter en APK & Configurer les Mises à Jour</span>
+                <Smartphone className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>Vérifier Mises à Jour GitHub & Installer App Mobile</span>
               </div>
-              <span className="text-[10px] text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-full font-bold">
-                APK / PWA
+              <span className="text-[10px] text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-md border border-emerald-300 font-bold">
+                GitHub / PWA
               </span>
             </button>
           </div>

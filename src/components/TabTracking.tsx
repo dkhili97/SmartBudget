@@ -127,7 +127,7 @@ export const TabTracking: React.FC<TabTrackingProps> = ({
                       <h4 className="text-sm font-bold text-slate-800">{item.name}</h4>
                       {carriedOver > 0 && (
                         <span
-                          className="text-[10px] font-bold bg-blue-100 text-blue-900 px-2 py-0.5 rounded-full border border-blue-200"
+                          className="text-[10px] font-bold bg-teal-50 text-teal-800 px-2 py-0.5 rounded-md border border-teal-200"
                           title={item.carriedOverSource || "Reste reporté de l'ancien budget"}
                         >
                           +{carriedOver} {budgetData.currency} (Reste ancien budget)
@@ -137,7 +137,7 @@ export const TabTracking: React.FC<TabTrackingProps> = ({
                     <p className="text-[11px] text-slate-400 mt-0.5">
                       Budget base: <span className="font-mono font-semibold text-slate-700">{baseBudget} {budgetData.currency}</span>
                       {carriedOver > 0 && (
-                        <span> • Reste reporté: <span className="font-mono font-bold text-blue-700">+{carriedOver} {budgetData.currency}</span></span>
+                        <span> • Reste reporté: <span className="font-mono font-bold text-teal-700">+{carriedOver} {budgetData.currency}</span></span>
                       )}
                       {' '}• Total dispo: <span className="font-mono font-bold text-slate-900">{effectiveBudget} {budgetData.currency}</span>
                       {' '}• Dépensé: <span className="font-mono font-bold text-rose-600">{spent.toFixed(1)} {budgetData.currency}</span>
@@ -145,7 +145,7 @@ export const TabTracking: React.FC<TabTrackingProps> = ({
                   </div>
                   <div className="text-right">
                     <span
-                      className={`text-xs font-mono font-bold px-2.5 py-1 rounded-full border ${
+                      className={`text-xs font-mono font-bold px-2.5 py-1 rounded-md border ${
                         isOver
                           ? 'bg-rose-50 text-rose-700 border-rose-200'
                           : 'bg-emerald-50 text-emerald-700 border-emerald-200'
@@ -186,7 +186,7 @@ export const TabTracking: React.FC<TabTrackingProps> = ({
                     </button>
                     <button
                       onClick={() => onOpenQuickAdd(category, item.id, 'expense')}
-                      className="text-[10px] font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-0.5 rounded-lg border border-indigo-200 flex items-center space-x-0.5"
+                      className="text-[10px] font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded-lg border border-slate-200 flex items-center space-x-0.5 transition-colors"
                     >
                       <Plus className="w-2.5 h-2.5" />
                       <span>+ Dépense</span>
@@ -305,7 +305,7 @@ export const TabTracking: React.FC<TabTrackingProps> = ({
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Rechercher une transaction..."
-              className="w-full bg-slate-50 text-xs text-slate-800 border border-slate-200 rounded-2xl pl-10 pr-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full bg-slate-50 text-xs text-slate-800 border border-slate-200 rounded-2xl pl-10 pr-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>
 
@@ -364,17 +364,25 @@ export const TabTracking: React.FC<TabTrackingProps> = ({
               const item = budgetData.items.find((i) => i.id === tx.itemId);
               const isIncome = tx.type === 'income';
               const catColor = isIncome
-                ? 'border-l-emerald-500 bg-emerald-50/60'
+                ? 'border-emerald-200 bg-emerald-50/50'
                 : tx.category === 'needs'
-                ? 'border-l-rose-500 bg-rose-50/50'
+                ? 'border-rose-200/80 bg-rose-50/30'
                 : tx.category === 'wants'
-                ? 'border-l-amber-500 bg-amber-50/50'
-                : 'border-l-emerald-500 bg-emerald-50/50';
+                ? 'border-amber-200/80 bg-amber-50/30'
+                : 'border-emerald-200/80 bg-emerald-50/30';
+
+              const dotColor = isIncome
+                ? 'bg-emerald-500'
+                : tx.category === 'needs'
+                ? 'bg-rose-500'
+                : tx.category === 'wants'
+                ? 'bg-amber-500'
+                : 'bg-emerald-500';
 
               return (
                 <div
                   key={tx.id}
-                  className={`p-3.5 rounded-2xl border border-slate-100 border-l-4 flex justify-between items-center transition-all hover:bg-slate-100/90 ${catColor}`}
+                  className={`p-3.5 rounded-2xl border flex justify-between items-center transition-all hover:bg-slate-100/90 ${catColor}`}
                 >
                   <div
                     onClick={() => onEditTransaction && onEditTransaction(tx)}
@@ -382,22 +390,23 @@ export const TabTracking: React.FC<TabTrackingProps> = ({
                     title="Cliquer pour modifier cette opération"
                   >
                     <div className="flex items-center space-x-2">
-                      <span className="font-bold text-xs text-slate-900 group-hover:text-indigo-700 transition-colors flex items-center gap-1">
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${dotColor}`} />
+                      <span className="font-bold text-xs text-slate-900 group-hover:text-emerald-700 transition-colors flex items-center gap-1">
                         <span>{tx.desc}</span>
-                        <Pencil className="w-3 h-3 text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <Pencil className="w-3 h-3 text-emerald-600 opacity-0 group-hover:opacity-100 transition-opacity" />
                       </span>
                       {isIncome && (
-                        <span className="text-[10px] text-emerald-800 font-bold px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-200">
+                        <span className="text-[10px] text-emerald-800 font-bold px-2 py-0.5 rounded-md bg-emerald-100 border border-emerald-200">
                           Revenu imprévu
                         </span>
                       )}
                       {item && (
-                        <span className="text-[10px] text-slate-500 font-medium px-2 py-0.5 rounded-full bg-white border border-slate-200">
+                        <span className="text-[10px] text-slate-600 font-medium px-2 py-0.5 rounded-md bg-white border border-slate-200">
                           {item.name}
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center space-x-3 text-[10px] text-slate-400">
+                    <div className="flex items-center space-x-3 text-[10px] text-slate-400 pl-4">
                       <span className="flex items-center space-x-1">
                         <Calendar className="w-3 h-3" />
                         <span>{tx.date}</span>
@@ -406,7 +415,7 @@ export const TabTracking: React.FC<TabTrackingProps> = ({
                         <Clock className="w-3 h-3" />
                         <span>{tx.time}</span>
                       </span>
-                      {tx.notes && <span className="italic text-slate-500 truncate max-w-[120px]">{tx.notes}</span>}
+                      {tx.notes && <span className="italic text-slate-500 truncate max-w-[140px]">{tx.notes}</span>}
                     </div>
                   </div>
 
@@ -416,7 +425,7 @@ export const TabTracking: React.FC<TabTrackingProps> = ({
                     </span>
                     <button
                       onClick={() => onEditTransaction && onEditTransaction(tx)}
-                      className="p-1.5 text-indigo-600 hover:text-indigo-800 hover:bg-indigo-100/80 rounded-xl transition-colors"
+                      className="p-1.5 text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-xl transition-colors"
                       title="Modifier cette transaction"
                     >
                       <Pencil className="w-3.5 h-3.5" />
