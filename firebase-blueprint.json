@@ -1,0 +1,39 @@
+{
+  "entities": {
+    "UserBudget": {
+      "title": "User Budget State",
+      "description": "User financial planning data including income, items, and transactions",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth user UID"
+        },
+        "income": {
+          "type": "number",
+          "description": "Monthly net income"
+        },
+        "currency": {
+          "type": "string",
+          "description": "Preferred currency"
+        },
+        "strategy": {
+          "type": "string",
+          "description": "Selected budgeting allocation strategy"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last synchronization timestamp"
+        }
+      },
+      "required": ["userId", "income", "currency"]
+    }
+  },
+  "firestore": {
+    "/userBudgets/{userId}": {
+      "schema": "UserBudget",
+      "description": "Stores the user's budget state indexed by their Auth UID"
+    }
+  }
+}
