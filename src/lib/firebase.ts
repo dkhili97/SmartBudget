@@ -18,7 +18,7 @@ import {
   getDocFromServer,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
-import { BudgetState } from '../types';
+import { BudgetState, FeatureManifestItem } from '../types';
 
 enum OperationType {
   CREATE = 'create',
@@ -162,6 +162,56 @@ export function subscribeToUserBudget(
       console.error('Real-time Firestore listener error:', error);
       if (onError) onError(error);
       handleFirestoreError(error, OperationType.GET, docPath);
+    }
+  );
+}
+
+export interface CloudReleaseManifest {
+  version: string;
+  buildNumber: number;
+  buildHash: string;
+  releaseNotes: string[];
+  features: FeatureManifestItem[];
+  modifiedModules?: string[];
+  totalFilesScanned?: number;
+  apkDownloadUrl?: string;
+  liveWebUrl?: string;
+  updatedAt: string;
+}
+
+export async function publishReleaseManifestToFirestore(
+  manifest: CloudReleaseManifest
+): Promise<boolean> {
+  if (!auth.currentUser) {
+    return false;
+  }
+  const docPath = 'appReleases/latest';
+  try {
+    await setDoc(doc(db, 'appReleases', 'latest'), {
+      ...manifest,
+      updatedAt: manifest.updatedAt || new Date().toISOString(),
+    });
+    return true;
+  } catch (error) {
+    console.warn('Could not publish release manifest to Firestore:', error);
+    return false;
+  }
+}
+
+export function subscribeToAppReleaseManifest(
+  onReleaseUpdate: (manifest: CloudReleaseManifest) => void,
+  onError?: (error: any) => void
+) {
+  const docRef = doc(db, 'appReleases', 'latest');
+  return onSnapshot(
+    docRef,
+    (snapshot) => {
+      if (snapshot.exists()) {
+        onReleaseUpdate(snapshot.data() as CloudReleaseManifest);
+      }
+    },
+    (error) => {
+      if (onError) onError(error);
     }
   );
 }

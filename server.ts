@@ -11,6 +11,17 @@ const PORT = 3000;
 
 app.use(express.json({ limit: '10mb' }));
 
+// Enable CORS for exported Android APK (Antigravity / Capacitor / WebView)
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(204);
+  }
+  next();
+});
+
 // Initialize Gemini Client safely
 function getGeminiAI() {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -508,71 +519,234 @@ Transactions réelles: ${JSON.stringify(budgetData.transactions)}
   }
 });
 
-// App Version, Code Hash & GitHub Live Update Sync Endpoints
+// App Version, Full Codebase Recursive Hash & Intelligent APK Update Sync Endpoints
 import fs from 'fs';
 import crypto from 'crypto';
 
-function computeCodebaseSignature(): { buildHash: string; lastModified: string } {
-  const filesToTrack = [
-    'server.ts',
-    'package.json',
-    'src/App.tsx',
-    'src/types.ts',
-    'src/lib/storage.ts',
-    'src/components/MobileHeader.tsx',
-    'src/components/ApkUpdateModal.tsx',
-  ];
+interface ServerFeatureItem {
+  id: string;
+  title: string;
+  description: string;
+  category: 'core' | 'ai' | 'sync' | 'analytics' | 'ux';
+  addedInVersion: string;
+  isNew?: boolean;
+}
+
+const BASELINE_KNOWN_COMPONENTS = new Set([
+  'AIProposalCard.tsx',
+  'ApkUpdateModal.tsx',
+  'AuthModal.tsx',
+  'BackupManagerModal.tsx',
+  'CategoryCard.tsx',
+  'DashboardHeader.tsx',
+  'DocumentationModal.tsx',
+  'ExportModal.tsx',
+  'MobileHeader.tsx',
+  'Navigation.tsx',
+  'NewPeriodModal.tsx',
+  'PosteRolloverModal.tsx',
+  'ProjectsManagerModal.tsx',
+  'QuickAddModal.tsx',
+  'SmartReminderBanner.tsx',
+  'TabActivities.tsx',
+  'TabAdvisor.tsx',
+  'TabAnalytics.tsx',
+  'TabAudit.tsx',
+  'TabGoals.tsx',
+  'TabPlanning.tsx',
+  'TabTracking.tsx',
+  'UpdateNotificationBanner.tsx',
+  'WalletTransferModal.tsx',
+]);
+
+let serverFeaturesManifest: ServerFeatureItem[] = [
+  {
+    id: 'feat-budget-50-30-20',
+    title: 'Planification 50/30/20 & Ratios Personnalisés',
+    description: 'Allocation dynamique des revenus en Besoins, Plaisirs et Épargne avec report de reliquat.',
+    category: 'core',
+    addedInVersion: '1.0.0',
+  },
+  {
+    id: 'feat-multi-wallets',
+    title: 'Gestion Multi-Comptes & Virements Internes',
+    description: 'Suivi des soldes Compte Courant, Épargne, Cash et Fonds d\'urgence.',
+    category: 'core',
+    addedInVersion: '1.1.0',
+  },
+  {
+    id: 'feat-cloud-firestore-sync',
+    title: 'Synchronisation Temps Réel Firebase Firestore',
+    description: 'Fusion intelligente sans perte des transactions et archives mensuelles entre appareils.',
+    category: 'sync',
+    addedInVersion: '1.2.0',
+  },
+  {
+    id: 'feat-ai-advisor-audit',
+    title: 'Conseiller Financier FinExpert AI & Audit Mathématique',
+    description: 'Chat interactif Gemini, diagnostic de santé financière sur 100 et simulateur What-If.',
+    category: 'ai',
+    addedInVersion: '1.3.0',
+  },
+  {
+    id: 'feat-in-app-documentation',
+    title: 'Documentation Interactive Intégrée (6 Sections)',
+    description: 'Manuel utilisateur et technique consultable hors-ligne avec recherche instantanée.',
+    category: 'ux',
+    addedInVersion: '1.4.0',
+  },
+  {
+    id: 'feat-antigravity-apk-ota-sync',
+    title: 'Système Intelligent de Détection & MAJ APK (Antigravity)',
+    description: 'Détection multi-canaux (Firestore Temps Réel, Serveur AI Studio & GitHub) des nouveaux changements et fonctionnalités.',
+    category: 'sync',
+    addedInVersion: '1.5.0',
+  },
+];
+
+function collectSourceFilesRecursively(dirPath: string, baseDir: string, acc: string[] = []): string[] {
+  try {
+    if (!fs.existsSync(dirPath)) return acc;
+    const entries = fs.readdirSync(dirPath, { withFileTypes: true });
+    for (const entry of entries) {
+      if (entry.name.startsWith('.') || entry.name === 'node_modules' || entry.name === 'dist') {
+        continue;
+      }
+      const fullPath = path.join(dirPath, entry.name);
+      if (entry.isDirectory()) {
+        collectSourceFilesRecursively(fullPath, baseDir, acc);
+      } else if (/\.(ts|tsx|css|json)$/i.test(entry.name)) {
+        acc.push(path.relative(baseDir, fullPath).replace(/\\/g, '/'));
+      }
+    }
+  } catch {
+    // Ignore directory read errors
+  }
+  return acc;
+}
+
+function formatModuleLabel(relPath: string): string {
+  if (relPath === 'server.ts') return 'Serveur Express & Moteur IA (server.ts)';
+  if (relPath === 'src/App.tsx') return 'Coeur Application & Synchronisation (App.tsx)';
+  if (relPath === 'src/types.ts') return 'Modèles de Données & Types (types.ts)';
+  if (relPath.startsWith('src/components/')) {
+    const compName = path.basename(relPath, '.tsx');
+    return `Module UI : ${compName}`;
+  }
+  if (relPath.startsWith('src/lib/')) {
+    const libName = path.basename(relPath, '.ts');
+    return `Service Logique : ${libName}`;
+  }
+  return relPath;
+}
+
+function computeCodebaseSignature(): {
+  buildHash: string;
+  lastModified: string;
+  totalFilesScanned: number;
+  modifiedModules: string[];
+  autoDiscoveredFeatures: ServerFeatureItem[];
+} {
+  const rootDir = process.cwd();
+  const srcFiles = collectSourceFilesRecursively(path.join(rootDir, 'src'), rootDir);
+  const rootTracked = ['server.ts', 'package.json', 'DOCUMENTATION.md'];
+  const allFiles = Array.from(new Set([...rootTracked, ...srcFiles])).sort();
+
   const hash = crypto.createHash('sha256');
   let latestMtime = 0;
+  const fileStats: { relPath: string; mtimeMs: number }[] = [];
+  const autoDiscoveredFeatures: ServerFeatureItem[] = [];
 
-  for (const relPath of filesToTrack) {
+  for (const relPath of allFiles) {
     try {
-      const fullPath = path.join(process.cwd(), relPath);
+      const fullPath = path.join(rootDir, relPath);
       if (fs.existsSync(fullPath)) {
         const stat = fs.statSync(fullPath);
         if (stat.mtimeMs > latestMtime) latestMtime = stat.mtimeMs;
+        fileStats.push({ relPath, mtimeMs: stat.mtimeMs });
         const content = fs.readFileSync(fullPath, 'utf-8');
         hash.update(`${relPath}:${content.length}:`);
         hash.update(content);
+
+        // Automatically detect if a brand-new component was created in src/components/
+        if (relPath.startsWith('src/components/') && relPath.endsWith('.tsx')) {
+          const fileName = path.basename(relPath);
+          if (!BASELINE_KNOWN_COMPONENTS.has(fileName)) {
+            const cleanTitle = fileName.replace(/\.tsx$/, '').replace(/([A-Z])/g, ' $1').trim();
+            autoDiscoveredFeatures.push({
+              id: `feat-auto-${fileName.toLowerCase().replace(/[^a-z0-9]/g, '-')}`,
+              title: `Nouveau Module : ${cleanTitle}`,
+              description: `Nouveau composant fonctionnel (${fileName}) détecté automatiquement dans AI Studio.`,
+              category: 'ux',
+              addedInVersion: '1.5.0+',
+              isNew: true,
+            });
+          }
+        }
       }
     } catch {
       // Ignore individual file read error
     }
   }
 
+  fileStats.sort((a, b) => b.mtimeMs - a.mtimeMs);
+  const modifiedModules = fileStats.slice(0, 5).map((f) => formatModuleLabel(f.relPath));
+
   return {
     buildHash: hash.digest('hex').substring(0, 12),
     lastModified: latestMtime > 0 ? new Date(latestMtime).toISOString() : new Date().toISOString(),
+    totalFilesScanned: fileStats.length,
+    modifiedModules,
+    autoDiscoveredFeatures,
   };
 }
 
 const initialSig = computeCodebaseSignature();
 
 let currentAppVersion = {
-  version: '1.4.0',
-  buildNumber: 140,
+  version: '1.5.0',
+  buildNumber: 150,
   buildHash: initialSig.buildHash,
   releaseDate: initialSig.lastModified,
+  apkDownloadUrl: '',
+  liveWebUrl: 'https://ais-pre-a6qgiudfqqbzdg5nrz5sfr-162483565558.europe-west2.run.app',
   releaseNotes: [
-    'Synchronisation GitHub & Vérificateur de mise à jour intelligent (SHA & Code Hash)',
-    'Harmonisation complète du design financier (Palette Slate, Émeraude & Teal)',
-    'Simulateur interactif "What-If" et score de santé enrichi dans l\'Audit IA',
-    'Sauvegarde pré-mise à jour automatique pour usage mobile local (PWA / APK)',
-    'Correction de l\'endpoint Audit et amélioration de la réactivité mobile/desktop'
+    'Système intelligent de détection de changements pour APK exporté via Antigravity (3 canaux : Firestore Temps Réel, Serveur AI Studio & GitHub)',
+    'Scan récursif intégral de tous les fichiers source (src/ & server.ts) avec détection automatique des nouvelles fonctionnalités',
+    'Support CORS complet permettant à l\'APK Android d\'interroger le serveur maître AI Studio et le Conseiller IA à distance',
+    'Console de publication en 1 clic depuis AI Studio pour notifier instantanément l\'application mobile APK',
+    'Documentation interactive intégrée et sauvegarde pré-mise à jour garantie sans perte de données',
   ],
-  hasUpdate: false
+  hasUpdate: false,
 };
+
+function getMergedServerFeatures(autoDiscovered: ServerFeatureItem[]): ServerFeatureItem[] {
+  const map = new Map<string, ServerFeatureItem>();
+  for (const f of serverFeaturesManifest) {
+    map.set(f.id, f);
+  }
+  for (const f of autoDiscovered) {
+    if (!map.has(f.id)) {
+      map.set(f.id, f);
+    }
+  }
+  return Array.from(map.values());
+}
 
 app.get('/api/app/version', (req, res) => {
   const sig = computeCodebaseSignature();
+  const allFeatures = getMergedServerFeatures(sig.autoDiscoveredFeatures);
   res.json({
     ...currentAppVersion,
     buildHash: sig.buildHash,
     lastModified: sig.lastModified,
+    totalFilesScanned: sig.totalFilesScanned,
+    modifiedModules: sig.modifiedModules,
+    features: allFeatures,
   });
 });
 
-// Check GitHub Repository & Server Codebase for Updates
+// Check GitHub Repository, Releases & AI Studio Server Codebase for APK Updates
 app.post('/api/app/check-github-update', async (req, res) => {
   try {
     const {
@@ -581,9 +755,12 @@ app.post('/api/app/check-github-update', async (req, res) => {
       installedVersion = '',
       installedBuildHash = '',
       installedCommitSha = '',
+      installedFeatureIds = [],
     } = req.body || {};
 
     const sig = computeCodebaseSignature();
+    const allFeatures = getMergedServerFeatures(sig.autoDiscoveredFeatures);
+
     let githubCommit: {
       sha: string;
       shortSha: string;
@@ -595,6 +772,7 @@ app.post('/api/app/check-github-update', async (req, res) => {
       branch: string;
     } | null = null;
     let githubError: string | null = null;
+    let detectedApkReleaseUrl = currentAppVersion.apkDownloadUrl || '';
 
     // Parse GitHub owner/repo if provided
     const trimmedRepo = String(repoUrl || '').trim();
@@ -616,7 +794,7 @@ app.post('/api/app/check-github-update', async (req, res) => {
           const ghRes = await fetch(apiUrl, {
             headers: {
               Accept: 'application/vnd.github.v3+json',
-              'User-Agent': 'SmartBudget-Mobile-Updater/1.4',
+              'User-Agent': 'SmartBudget-Mobile-APK-Updater/1.5',
             },
             signal: controller.signal,
           });
@@ -641,42 +819,77 @@ app.post('/api/app/check-github-update', async (req, res) => {
           } else {
             githubError = `GitHub API a retourné le code ${ghRes.status}.`;
           }
+
+          // Also check if there is a latest GitHub Release containing an .apk file
+          try {
+            const relRes = await fetch(
+              `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/releases/latest`,
+              {
+                headers: {
+                  Accept: 'application/vnd.github.v3+json',
+                  'User-Agent': 'SmartBudget-Mobile-APK-Updater/1.5',
+                },
+              }
+            );
+            if (relRes.ok) {
+              const relData: any = await relRes.json();
+              const apkAsset = Array.isArray(relData?.assets)
+                ? relData.assets.find((a: any) => String(a.name || '').toLowerCase().endsWith('.apk'))
+                : null;
+              if (apkAsset?.browser_download_url) {
+                detectedApkReleaseUrl = apkAsset.browser_download_url;
+              }
+            }
+          } catch {
+            // Optional release check
+          }
         } catch (fetchErr: any) {
-          githubError = `Impossible de joindre GitHub (${fetchErr?.message || 'réseau hors-ligne'}). Vérification locale effectuée.`;
+          githubError = `Impossible de joindre GitHub (${fetchErr?.message || 'réseau hors-ligne'}). Vérification effectuée sur le serveur AI Studio.`;
         }
       } else {
         githubError = 'Format du dépôt GitHub invalide. Utilisez "utilisateur/depot" ou l\'URL complète GitHub.';
       }
     }
 
+    // Differential Feature Detection: compare server features against APK's installedFeatureIds
+    const clientFeatureSet = new Set(Array.isArray(installedFeatureIds) ? installedFeatureIds : []);
+    const newFeaturesDetected =
+      clientFeatureSet.size > 0
+        ? allFeatures.filter((f) => !clientFeatureSet.has(f.id)).map((f) => ({ ...f, isNew: true }))
+        : sig.autoDiscoveredFeatures;
+
     const versionChanged = Boolean(installedVersion && installedVersion !== currentAppVersion.version);
     const buildHashChanged = Boolean(installedBuildHash && installedBuildHash !== sig.buildHash);
     const githubShaChanged = Boolean(
       githubCommit && installedCommitSha && githubCommit.sha !== installedCommitSha
     );
-    const firstTimeGithubLink = Boolean(githubCommit && !installedCommitSha);
+    const hasNewFeatures = newFeaturesDetected.length > 0;
 
     const hasUpdate =
       currentAppVersion.hasUpdate ||
       versionChanged ||
       buildHashChanged ||
-      githubShaChanged;
+      githubShaChanged ||
+      hasNewFeatures;
 
-    let updateSource: 'github' | 'server' | 'both' | 'none' = 'none';
-    if ((githubShaChanged || firstTimeGithubLink) && (versionChanged || buildHashChanged)) {
+    let updateSource: 'github' | 'server' | 'firestore' | 'both' | 'none' = 'none';
+    if (githubShaChanged && (versionChanged || buildHashChanged || hasNewFeatures)) {
       updateSource = 'both';
     } else if (githubShaChanged) {
       updateSource = 'github';
-    } else if (versionChanged || buildHashChanged || currentAppVersion.hasUpdate) {
+    } else if (versionChanged || buildHashChanged || hasNewFeatures || currentAppVersion.hasUpdate) {
       updateSource = 'server';
     }
 
     const dynamicNotes: string[] = [];
+    for (const nf of newFeaturesDetected) {
+      dynamicNotes.push(`✨ Nouvelle fonctionnalité ajoutée : ${nf.title} — ${nf.description}`);
+    }
     if (githubCommit) {
       dynamicNotes.push(`GitHub [${githubCommit.repoFullName}@${githubCommit.branch}] (${githubCommit.shortSha}) : ${githubCommit.message.split('\n')[0]}`);
     }
     if (buildHashChanged) {
-      dynamicNotes.push(`Nouveau build détecté sur le serveur (Signature #${sig.buildHash})`);
+      dynamicNotes.push(`Changement du code source détecté dans AI Studio (Nouvelle signature #${sig.buildHash} sur ${sig.totalFilesScanned} fichiers)`);
     }
     const mergedNotes = [...dynamicNotes, ...currentAppVersion.releaseNotes];
 
@@ -687,6 +900,12 @@ app.post('/api/app/check-github-update', async (req, res) => {
       buildNumber: currentAppVersion.buildNumber,
       buildHash: sig.buildHash,
       lastModified: sig.lastModified,
+      totalFilesScanned: sig.totalFilesScanned,
+      modifiedModules: sig.modifiedModules,
+      features: allFeatures,
+      newFeaturesDetected,
+      apkDownloadUrl: detectedApkReleaseUrl,
+      liveWebUrl: currentAppVersion.liveWebUrl,
       releaseNotes: mergedNotes,
       githubCommit,
       githubError,
@@ -718,42 +937,82 @@ app.get('/api/app/apk-config', (req, res) => {
     packageName: 'com.smartbudget.ai',
     version: currentAppVersion.version,
     buildHash: sig.buildHash,
+    totalFilesScanned: sig.totalFilesScanned,
     appUrl: fullAppUrl,
     pwaBuilderUrl,
     web2apkUrl,
     downloadInstructions: [
-      '1. Installation Directe sur Téléphone (PWA / WebAPK) : Ouvrez le menu de votre navigateur mobile (Chrome / Safari) et appuyez sur "Installer l\'application" ou "Ajouter à l\'écran d\'accueil".',
-      '2. Liaison GitHub & Mises à jour Locales : Configurez votre dépôt GitHub dans l\'onglet GitHub ci-dessus pour vérifier les nouveaux commits et mettre à jour l\'application en 1 clic tout en conservant vos données locales.',
-      '3. Génération APK Android : Utilisez PWABuilder avec l\'URL de votre application pour générer un package APK Android signé.'
+      '1. Export vers Antigravity & APK : Le code intègre un détecteur intelligent multi-canaux (Firestore Temps Réel + Serveur Cloud AI Studio + GitHub).',
+      '2. Détection Automatique des Nouvelles Fonctionnalités : Dès qu\'un changement ou une fonctionnalité est ajouté ici dans AI Studio, votre APK sur téléphone détecte la différence de signature et affiche une invitation de mise à jour.',
+      '3. Sauvegarde Intégrale : Vos projets et transactions sont sauvegardés localement et sur Firebase avant chaque mise à jour.'
     ]
   });
 });
 
+// Publish a new version / new feature from AI Studio to notify all exported APK instances
 app.post('/api/app/trigger-update', (req, res) => {
   const sig = computeCodebaseSignature();
+  const {
+    featureTitle = '',
+    featureDescription = '',
+    featureCategory = 'ux',
+    apkDownloadUrl = '',
+    note = '',
+  } = req.body || {};
+
   const newVersion = (parseFloat(currentAppVersion.version) + 0.01).toFixed(2);
-  const customNote = req.body?.note || `Mise à jour manuelle v${newVersion} (Build #${sig.buildHash})`;
+
+  if (featureTitle && String(featureTitle).trim()) {
+    const cleanTitle = String(featureTitle).trim();
+    const cleanDesc =
+      String(featureDescription || '').trim() ||
+      `Nouvelle fonctionnalité publiée depuis AI Studio dans la version v${newVersion}.`;
+    const newFeat: ServerFeatureItem = {
+      id: `feat-${Date.now()}`,
+      title: cleanTitle,
+      description: cleanDesc,
+      category: (['core', 'ai', 'sync', 'analytics', 'ux'].includes(featureCategory)
+        ? featureCategory
+        : 'ux') as any,
+      addedInVersion: newVersion,
+      isNew: true,
+    };
+    serverFeaturesManifest = [newFeat, ...serverFeaturesManifest];
+  }
+
+  const customNote =
+    note && String(note).trim()
+      ? String(note).trim()
+      : featureTitle
+      ? `Nouvelle fonctionnalité : ${featureTitle} (v${newVersion} • Build #${sig.buildHash})`
+      : `Mise à jour publiée depuis AI Studio v${newVersion} (Build #${sig.buildHash})`;
+
   currentAppVersion = {
     ...currentAppVersion,
     version: newVersion,
     buildNumber: currentAppVersion.buildNumber + 1,
     buildHash: sig.buildHash,
     releaseDate: new Date().toISOString(),
-    releaseNotes: [
-      customNote,
-      ...currentAppVersion.releaseNotes.slice(0, 4),
-    ],
-    hasUpdate: true
+    ...(apkDownloadUrl ? { apkDownloadUrl: String(apkDownloadUrl).trim() } : {}),
+    releaseNotes: [customNote, ...currentAppVersion.releaseNotes.slice(0, 6)],
+    hasUpdate: true,
   };
+
+  const allFeatures = getMergedServerFeatures(sig.autoDiscoveredFeatures);
 
   res.json({
     success: true,
-    message: `Nouvelle mise à jour v${newVersion} publiée avec succès!`,
-    versionData: currentAppVersion,
+    message: `Nouvelle version v${newVersion} publiée ! Tous les APK connectés seront notifiés.`,
+    versionData: {
+      ...currentAppVersion,
+      totalFilesScanned: sig.totalFilesScanned,
+      modifiedModules: sig.modifiedModules,
+      features: allFeatures,
+    },
     notification: {
-      title: '📱 SmartBudget - Nouvelle version disponible !',
-      body: `La version ${newVersion} est prête. Appuyez pour mettre à jour votre application.`
-    }
+      title: '📱 SmartBudget APK - Nouvelle mise à jour disponible !',
+      body: `La version v${newVersion} est prête avec de nouvelles fonctionnalités.`,
+    },
   });
 });
 

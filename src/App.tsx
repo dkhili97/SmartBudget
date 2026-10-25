@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Plus, CheckCircle2 } from 'lucide-react';
 import { BudgetState, CategoryType, StrategyType, AIAuditResult, CustomRatios, UserAccount, SmartReminderConfig, AdvisorLog, AuditLog, ExpensePreset, Transaction, BudgetItem, MonthlyReportArchive, AppUpdateInfo, GitHubUpdateConfig } from './types';
 import { loadBudgetState, saveBudgetState, resetBudgetState, checkAndPerform12hBackup, getAutoBackups, getUnifiedProjectList, performCleanAppUpdate } from './lib/storage';
-import { auth, onAuthStateChanged, saveUserBudgetToFirestore, loadUserBudgetFromFirestore, subscribeToUserBudget } from './lib/firebase';
+import { auth, onAuthStateChanged, saveUserBudgetToFirestore, loadUserBudgetFromFirestore, subscribeToUserBudget, publishReleaseManifestToFirestore, subscribeToAppReleaseManifest } from './lib/firebase';
+import { INSTALLED_APP_VERSION, INSTALLED_FEATURES_MANIFEST, computeFeatureDiff, detectRuntimeEnvironment, fetchWithMasterFallback } from './lib/versionManifest';
 import { MobileHeader } from './components/MobileHeader';
 import { Navigation, TabType } from './components/Navigation';
 import { TabPlanning } from './components/TabPlanning';
@@ -14,7 +15,7 @@ import { TabAudit } from './components/TabAudit';
 import { TabActivities } from './components/TabActivities';
 import { QuickAddModal } from './components/QuickAddModal';
 import { ExportModal } from './components/ExportModal';
-import { ApkUpdateModal } from './components/ApkUpdateModal';
+import { ApkUpdateModal, PublishFeaturePayload } from './components/ApkUpdateModal';
 import { AuthModal } from './components/AuthModal';
 import { WalletTransferModal } from './components/WalletTransferModal';
 import { NewPeriodModal } from './components/NewPeriodModal';
@@ -47,13 +48,14 @@ export default function App() {
   const [auditResult, setAuditResult] = useState<AIAuditResult | null>(null);
   const [appliedNotice, setAppliedNotice] = useState<string | null>(null);
 
-  // Version and Update state
-  const [appVersion, setAppVersion] = useState<string>('1.4.0');
+  // Version and Intelligent APK Update state
+  const [appVersion, setAppVersion] = useState<string>(INSTALLED_APP_VERSION);
   const [currentBuildHash, setCurrentBuildHash] = useState<string>('');
   const [hasUpdateAvailable, setHasUpdateAvailable] = useState<boolean>(false);
   const [updateInfo, setUpdateInfo] = useState<AppUpdateInfo | null>(null);
   const [isCheckingUpdate, setIsCheckingUpdate] = useState<boolean>(false);
   const [dismissedBanner, setDismissedBanner] = useState<boolean>(false);
+  const [isFirestoreReleaseConnected, setIsFirestoreReleaseConnected] = useState<boolean>(false);
 
   // Flag to avoid recursive save during initial cloud load
   const isCloudLoading = useRef(false);
@@ -240,7 +242,7 @@ export default function App() {
     }
   };
 
-  // Comprehensive GitHub + Server Update Checker
+  // Comprehensive Multi-Channel APK Update Checker (AI Studio Master Server + Firestore + GitHub)
   const handleCheckForUpdates = async (
     customRepo?: string,
     customBranch?: string,
@@ -254,25 +256,52 @@ export default function App() {
     const ghConf = budgetData.githubUpdateConfig;
     const repoToUse = customRepo !== undefined ? customRepo : (ghConf?.repoUrl || '');
     const branchToUse = customBranch !== undefined ? customBranch : (ghConf?.branch || 'main');
+    const baselineFeatureIds =
+      ghConf?.installedFeatureIds && ghConf.installedFeatureIds.length > 0
+        ? ghConf.installedFeatureIds
+        : INSTALLED_FEATURES_MANIFEST.map((f) => f.id);
 
     try {
-      const res = await fetch('/api/app/check-github-update', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          repoUrl: repoToUse,
-          branch: branchToUse,
-          installedVersion: ghConf?.lastInstalledVersion || appVersion,
-          installedBuildHash: ghConf?.lastInstalledBuildHash || currentBuildHash,
-          installedCommitSha: ghConf?.lastInstalledCommitSha || '',
-        }),
-      });
+      const res = await fetchWithMasterFallback(
+        '/api/app/check-github-update',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            repoUrl: repoToUse,
+            branch: branchToUse,
+            installedVersion: ghConf?.lastInstalledVersion || appVersion,
+            installedBuildHash: ghConf?.lastInstalledBuildHash || currentBuildHash,
+            installedCommitSha: ghConf?.lastInstalledCommitSha || '',
+            installedFeatureIds: baselineFeatureIds,
+          }),
+        },
+        ghConf?.masterServerUrl
+      );
 
       if (res.ok) {
         const data: AppUpdateInfo = await res.json();
         setUpdateInfo(data);
         if (data.version) setAppVersion(data.version);
         if (data.buildHash) setCurrentBuildHash(data.buildHash);
+
+        // If running inside AI Studio Master Web environment and signed in, auto-sync the release manifest to Firestore
+        // so any exported Antigravity APK receives the latest codebase signature and features in real time!
+        const runtimeEnv = detectRuntimeEnvironment(ghConf?.masterServerUrl);
+        if (!runtimeEnv.isApkOrHybrid && auth.currentUser && data.buildHash) {
+          publishReleaseManifestToFirestore({
+            version: data.version || INSTALLED_APP_VERSION,
+            buildNumber: data.buildNumber || 150,
+            buildHash: data.buildHash,
+            releaseNotes: data.releaseNotes || [],
+            features: data.features || INSTALLED_FEATURES_MANIFEST,
+            modifiedModules: data.modifiedModules || [],
+            totalFilesScanned: data.totalFilesScanned || 0,
+            apkDownloadUrl: data.apkDownloadUrl || ghConf?.apkDownloadUrl || '',
+            liveWebUrl: data.liveWebUrl || runtimeEnv.masterServerUrl,
+            updatedAt: new Date().toISOString(),
+          }).catch(() => {});
+        }
 
         // First-time baseline registration so we don't false-alarm before any change happens
         if (!ghConf?.lastInstalledBuildHash && data.buildHash) {
@@ -285,6 +314,7 @@ export default function App() {
               ...prev.githubUpdateConfig,
               lastInstalledVersion: data.version,
               lastInstalledBuildHash: data.buildHash,
+              installedFeatureIds: (data.features || INSTALLED_FEATURES_MANIFEST).map((f) => f.id),
               ...(data.githubCommit?.sha && !prev.githubUpdateConfig?.lastInstalledCommitSha
                 ? { lastInstalledCommitSha: data.githubCommit.sha, lastInstalledCommitMsg: data.githubCommit.message }
                 : {}),
@@ -307,14 +337,15 @@ export default function App() {
         if (data.hasUpdate) {
           setHasUpdateAvailable(true);
           setDismissedBanner(false);
+          const newFeatCount = data.newFeaturesDetected?.length || 0;
           setAppliedNotice(
-            `🚀 Nouvelle mise à jour détectée (v${data.version}${
-              data.githubCommit ? ` • Commit ${data.githubCommit.shortSha}` : ''
+            `🚀 Changement détecté (v${data.version}${
+              newFeatCount > 0 ? ` • +${newFeatCount} nouvelle(s) fonctionnalité(s)` : ''
             }) !`
           );
           setTimeout(() => setAppliedNotice(null), 5000);
         } else if (openModalOnCheck) {
-          setAppliedNotice('✅ Votre application est à jour avec la dernière version.');
+          setAppliedNotice('✅ Votre application est à jour avec la dernière version d\'AI Studio.');
           setTimeout(() => setAppliedNotice(null), 3500);
         }
 
@@ -377,6 +408,61 @@ export default function App() {
     return null;
   };
 
+  // Real-time Firebase Firestore Release Manifest Listener (Channel 1 for Antigravity APK)
+  useEffect(() => {
+    const unsubscribeRelease = subscribeToAppReleaseManifest(
+      (cloudRelease) => {
+        setIsFirestoreReleaseConnected(true);
+        if (!cloudRelease || !cloudRelease.buildHash) return;
+
+        setBudgetData((prev) => {
+          const ghConf = prev.githubUpdateConfig;
+          const installedHash = ghConf?.lastInstalledBuildHash;
+          const installedVer = ghConf?.lastInstalledVersion || INSTALLED_APP_VERSION;
+          const newFeats = computeFeatureDiff(
+            cloudRelease.features || [],
+            ghConf?.installedFeatureIds
+          );
+
+          const hashDiffers = Boolean(installedHash && cloudRelease.buildHash !== installedHash);
+          const versionDiffers = Boolean(cloudRelease.version && cloudRelease.version !== installedVer);
+          const hasCloudUpdate = hashDiffers || versionDiffers || newFeats.length > 0;
+
+          if (hasCloudUpdate) {
+            setAppVersion(cloudRelease.version || INSTALLED_APP_VERSION);
+            setCurrentBuildHash(cloudRelease.buildHash);
+            setUpdateInfo((prevInfo) => ({
+              ...prevInfo,
+              hasUpdate: true,
+              updateSource: 'firestore',
+              version: cloudRelease.version,
+              buildNumber: cloudRelease.buildNumber,
+              buildHash: cloudRelease.buildHash,
+              releaseNotes: cloudRelease.releaseNotes || [],
+              features: cloudRelease.features || INSTALLED_FEATURES_MANIFEST,
+              newFeaturesDetected: newFeats,
+              modifiedModules: cloudRelease.modifiedModules || [],
+              totalFilesScanned: cloudRelease.totalFilesScanned,
+              apkDownloadUrl: cloudRelease.apkDownloadUrl,
+              liveWebUrl: cloudRelease.liveWebUrl,
+              checkedAt: cloudRelease.updatedAt || new Date().toISOString(),
+            }));
+            setHasUpdateAvailable(true);
+            setDismissedBanner(false);
+          }
+          return prev;
+        });
+      },
+      () => {
+        setIsFirestoreReleaseConnected(false);
+      }
+    );
+
+    return () => {
+      unsubscribeRelease();
+    };
+  }, []);
+
   // Startup & periodic version check
   useEffect(() => {
     handleCheckForUpdates(undefined, undefined, false);
@@ -399,20 +485,52 @@ export default function App() {
     }));
   };
 
-  const handleTriggerTestUpdate = async () => {
+  // Publish a new feature / release from AI Studio to notify all exported APK instances
+  const handlePublishReleaseUpdate = async (payload: PublishFeaturePayload): Promise<boolean> => {
     try {
-      const res = await fetch('/api/app/trigger-update', { method: 'POST' });
+      const res = await fetchWithMasterFallback(
+        '/api/app/trigger-update',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        },
+        budgetData.githubUpdateConfig?.masterServerUrl
+      );
+
       if (res.ok) {
+        const result = await res.json();
+        const vData = result?.versionData;
+        if (vData) {
+          await publishReleaseManifestToFirestore({
+            version: vData.version,
+            buildNumber: vData.buildNumber,
+            buildHash: vData.buildHash,
+            releaseNotes: vData.releaseNotes || [],
+            features: vData.features || INSTALLED_FEATURES_MANIFEST,
+            modifiedModules: vData.modifiedModules || [],
+            totalFilesScanned: vData.totalFilesScanned || 0,
+            apkDownloadUrl: payload.apkDownloadUrl || vData.apkDownloadUrl || '',
+            liveWebUrl: vData.liveWebUrl || '',
+            updatedAt: new Date().toISOString(),
+          });
+        }
         await handleCheckForUpdates(undefined, undefined, false);
         setHasUpdateAvailable(true);
         setDismissedBanner(false);
+        setAppliedNotice(
+          `📡 Mise à jour v${vData?.version || ''} diffusée vers tous les APK et Firestore !`
+        );
+        setTimeout(() => setAppliedNotice(null), 5000);
+        return true;
       }
     } catch (err) {
-      console.error('Error triggering test update:', err);
+      console.error('Error publishing release update:', err);
     }
+    return false;
   };
 
-  const handlePerformAppUpdate = async () => {
+  const handlePerformAppUpdate = async (targetLiveUrl?: string) => {
     setHasUpdateAvailable(false);
     if (auth.currentUser) {
       try {
@@ -421,11 +539,14 @@ export default function App() {
         console.warn('Pre-update cloud sync warning:', e);
       }
     }
+    const allFeatureIds = (updateInfo?.features || INSTALLED_FEATURES_MANIFEST).map((f) => f.id);
     await performCleanAppUpdate(budgetData, {
       version: updateInfo?.version || appVersion,
       buildHash: updateInfo?.buildHash || currentBuildHash,
       commitSha: updateInfo?.githubCommit?.sha,
       commitMsg: updateInfo?.githubCommit?.message,
+      installedFeatureIds: allFeatureIds,
+      targetLiveUrl,
     });
   };
 
@@ -1497,10 +1618,11 @@ export default function App() {
         githubConfig={budgetData.githubUpdateConfig}
         updateInfo={updateInfo}
         isCheckingUpdate={isCheckingUpdate}
+        isFirestoreReleaseConnected={isFirestoreReleaseConnected}
         onCheckUpdate={(repo, branch) => handleCheckForUpdates(repo, branch, false)}
-        onPerformUpdate={handlePerformAppUpdate}
+        onPerformUpdate={(targetLiveUrl) => handlePerformAppUpdate(targetLiveUrl)}
         onSaveGithubConfig={handleSaveGithubConfig}
-        onTriggerTestUpdate={handleTriggerTestUpdate}
+        onPublishReleaseUpdate={handlePublishReleaseUpdate}
       />
 
       <AuthModal

@@ -22,5 +22,10 @@ service cloud.firestore {
     match /userBudgets/{userId} {
       allow read, write: if isValidId(userId) && isOwner(userId);
     }
+
+    match /appReleases/{releaseId} {
+      allow read: if isValidId(releaseId);
+      allow write: if isValidId(releaseId) && isSignedIn();
+    }
   }
 }

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Bot, Send, Sparkles, Trash2, User, RefreshCw, MessageSquareQuote, CheckCircle2 } from 'lucide-react';
 import { BudgetState, ChatMessage, CustomRatios } from '../types';
 import { AIProposalCard } from './AIProposalCard';
+import { fetchWithMasterFallback } from '../lib/versionManifest';
 
 interface TabAdvisorProps {
   budgetData: BudgetState;
@@ -63,15 +64,19 @@ Si nécessaire, je peux vous proposer des **ajustements automatiques** de vos al
     setIsLoading(true);
 
     try {
-      const response = await fetch('/api/ai/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: query,
-          history: messages,
-          budgetData,
-        }),
-      });
+      const response = await fetchWithMasterFallback(
+        '/api/ai/chat',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: query,
+            history: messages,
+            budgetData,
+          }),
+        },
+        budgetData.githubUpdateConfig?.masterServerUrl
+      );
 
       if (!response.ok) {
         throw new Error('Erreur réseau lors de la communication avec le serveur.');

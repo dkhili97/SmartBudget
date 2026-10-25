@@ -48,10 +48,22 @@ export interface SmartReminderConfig {
   lastNoExpenseLoggedDate?: string;
 }
 
+export interface FeatureManifestItem {
+  id: string;
+  title: string;
+  description: string;
+  category: 'core' | 'ai' | 'sync' | 'analytics' | 'ux';
+  addedInVersion: string;
+  isNew?: boolean;
+}
+
 export interface GitHubUpdateConfig {
   repoUrl: string; // e.g. "karim/smartbudget-mobile" or full GitHub URL
   branch: string; // e.g. "main"
   autoCheckOnStartup: boolean;
+  masterServerUrl?: string;
+  apkDownloadUrl?: string;
+  installedFeatureIds?: string[];
   lastInstalledVersion?: string;
   lastInstalledBuildHash?: string;
   lastInstalledCommitSha?: string;
@@ -61,12 +73,18 @@ export interface GitHubUpdateConfig {
 
 export interface AppUpdateInfo {
   hasUpdate: boolean;
-  updateSource: 'github' | 'server' | 'both' | 'none';
+  updateSource: 'github' | 'server' | 'firestore' | 'both' | 'none';
   version: string;
   buildNumber?: number;
   buildHash: string;
   lastModified?: string;
   releaseNotes: string[];
+  features?: FeatureManifestItem[];
+  newFeaturesDetected?: FeatureManifestItem[];
+  modifiedModules?: string[];
+  totalFilesScanned?: number;
+  apkDownloadUrl?: string;
+  liveWebUrl?: string;
   githubCommit?: {
     sha: string;
     shortSha: string;

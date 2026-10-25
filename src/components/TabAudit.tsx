@@ -15,6 +15,7 @@ import {
 import { BudgetState, AIAuditResult, CustomRatios } from '../types';
 import { calculateFinancialMetrics } from '../lib/financialMath';
 import { AIProposalCard } from './AIProposalCard';
+import { fetchWithMasterFallback } from '../lib/versionManifest';
 
 interface TabAuditProps {
   budgetData: BudgetState;
@@ -46,11 +47,15 @@ export const TabAudit: React.FC<TabAuditProps> = ({
     setLoading(true);
     setErrorMsg(null);
     try {
-      const response = await fetch('/api/ai/audit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ budgetData }),
-      });
+      const response = await fetchWithMasterFallback(
+        '/api/ai/audit',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ budgetData }),
+        },
+        budgetData.githubUpdateConfig?.masterServerUrl
+      );
 
       if (!response.ok) {
         throw new Error("Erreur lors de la génération de l'audit mathématique.");

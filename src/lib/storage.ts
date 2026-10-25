@@ -304,6 +304,8 @@ export async function performCleanAppUpdate(
     buildHash?: string;
     commitSha?: string;
     commitMsg?: string;
+    installedFeatureIds?: string[];
+    targetLiveUrl?: string;
   }
 ): Promise<void> {
   try {
@@ -319,12 +321,18 @@ export async function performCleanAppUpdate(
         ...(updateDetails?.buildHash && { lastInstalledBuildHash: updateDetails.buildHash }),
         ...(updateDetails?.commitSha && { lastInstalledCommitSha: updateDetails.commitSha }),
         ...(updateDetails?.commitMsg && { lastInstalledCommitMsg: updateDetails.commitMsg }),
+        ...(updateDetails?.installedFeatureIds && {
+          installedFeatureIds: updateDetails.installedFeatureIds,
+        }),
         lastCheckedAt: new Date().toISOString(),
       },
       lastUpdated: new Date().toISOString(),
     };
 
-    createBackupSnapshot(updatedState, `Sauvegarde Pré-Mise à Jour (${updateDetails?.version || 'GitHub Sync'})`);
+    createBackupSnapshot(
+      updatedState,
+      `Sauvegarde Pré-Mise à Jour (${updateDetails?.version || 'APK / Cloud Sync'})`
+    );
     saveBudgetState(updatedState, false);
 
     // 2. Clear PWA / Service Worker caches so the phone fetches fresh code
@@ -354,7 +362,14 @@ export async function performCleanAppUpdate(
     console.error('Error preparing clean app update:', e);
   }
 
-  // 3. Reload with cache-busting parameter
+  // 3. Reload with cache-busting parameter (or redirect to targetLiveUrl in OTA mode)
+  if (updateDetails?.targetLiveUrl) {
+    const liveUrl = new URL(updateDetails.targetLiveUrl);
+    liveUrl.searchParams.set('updated', Date.now().toString());
+    window.location.href = liveUrl.toString();
+    return;
+  }
+
   const url = new URL(window.location.href);
   url.searchParams.set('updated', Date.now().toString());
   window.location.replace(url.toString());
