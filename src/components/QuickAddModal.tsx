@@ -646,26 +646,26 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
 
               {/* Expandable Integrated Calculator Pad */}
               {isCalcOpen && (
-                <div className="mt-2 p-3 rounded-2xl bg-slate-900 text-white border border-slate-800 shadow-xl space-y-2.5 animate-fadeIn">
+                <div className="mt-2 p-3 rounded-2xl bg-slate-50 text-slate-800 border border-slate-200/90 shadow-md space-y-2.5 animate-fadeIn">
                   {/* Expression & Result Display */}
-                  <div className="bg-slate-950 p-2 rounded-xl border border-slate-800 flex flex-col items-end">
+                  <div className="bg-white p-2.5 rounded-xl border border-emerald-200/80 flex flex-col items-end shadow-2xs">
                     <div className="text-[10px] text-slate-400 font-mono min-h-[14px] truncate max-w-full">
                       {calcExpr || '0'}
                     </div>
-                    <div className="text-base font-mono font-black text-emerald-400">
+                    <div className="text-base font-mono font-black text-emerald-700">
                       = {evaluateCalc(calcExpr) ?? (parseFloat(amount) || 0)} {budgetData.currency}
                     </div>
                   </div>
 
                   {/* Quick Addition Pills */}
                   <div className="flex items-center justify-between gap-1 overflow-x-auto pb-0.5 text-[10px]">
-                    <span className="text-slate-400 font-semibold text-[9px] shrink-0">Ajouts rapides:</span>
+                    <span className="text-slate-500 font-semibold text-[9px] shrink-0">Ajouts rapides:</span>
                     {[1, 2, 5, 10, 20, 50].map((addVal) => (
                       <button
                         key={addVal}
                         type="button"
                         onClick={() => handleCalcQuickAdd(addVal)}
-                        className="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-emerald-300 font-mono font-bold rounded-lg border border-slate-700/80 transition-colors shrink-0"
+                        className="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-mono font-bold rounded-lg border border-emerald-200 transition-colors shrink-0"
                       >
                         +{addVal}
                       </button>
@@ -674,35 +674,35 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
 
                   {/* Numeric Keypad Grid */}
                   <div className="grid grid-cols-4 gap-1.5 font-mono text-xs">
-                    <button type="button" onClick={() => handleCalcInput('C')} className="p-2 bg-rose-900/50 hover:bg-rose-800 text-rose-200 font-bold rounded-xl border border-rose-700/50">C</button>
-                    <button type="button" onClick={() => handleCalcInput('(')} className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl border border-slate-700/80">(</button>
-                    <button type="button" onClick={() => handleCalcInput(')')} className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl border border-slate-700/80">)</button>
-                    <button type="button" onClick={() => handleCalcInput('/')} className="p-2 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-xl">÷</button>
+                    <button type="button" onClick={() => handleCalcInput('C')} className="p-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-xl border border-rose-200">C</button>
+                    <button type="button" onClick={() => handleCalcInput('(')} className="p-2 bg-white hover:bg-slate-100 text-slate-700 font-bold rounded-xl border border-slate-200">(</button>
+                    <button type="button" onClick={() => handleCalcInput(')')} className="p-2 bg-white hover:bg-slate-100 text-slate-700 font-bold rounded-xl border border-slate-200">)</button>
+                    <button type="button" onClick={() => handleCalcInput('/')} className="p-2 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold rounded-xl border border-amber-200">÷</button>
 
-                    <button type="button" onClick={() => handleCalcInput('7')} className="p-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl">7</button>
-                    <button type="button" onClick={() => handleCalcInput('8')} className="p-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl">8</button>
-                    <button type="button" onClick={() => handleCalcInput('9')} className="p-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl">9</button>
-                    <button type="button" onClick={() => handleCalcInput('*')} className="p-2 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-xl">×</button>
+                    <button type="button" onClick={() => handleCalcInput('7')} className="p-2 bg-white hover:bg-slate-100 text-slate-800 font-bold rounded-xl border border-slate-200/80 shadow-2xs">7</button>
+                    <button type="button" onClick={() => handleCalcInput('8')} className="p-2 bg-white hover:bg-slate-100 text-slate-800 font-bold rounded-xl border border-slate-200/80 shadow-2xs">8</button>
+                    <button type="button" onClick={() => handleCalcInput('9')} className="p-2 bg-white hover:bg-slate-100 text-slate-800 font-bold rounded-xl border border-slate-200/80 shadow-2xs">9</button>
+                    <button type="button" onClick={() => handleCalcInput('*')} className="p-2 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold rounded-xl border border-amber-200">×</button>
 
-                    <button type="button" onClick={() => handleCalcInput('4')} className="p-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl">4</button>
-                    <button type="button" onClick={() => handleCalcInput('5')} className="p-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl">5</button>
-                    <button type="button" onClick={() => handleCalcInput('6')} className="p-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl">6</button>
-                    <button type="button" onClick={() => handleCalcInput('-')} className="p-2 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-xl">-</button>
+                    <button type="button" onClick={() => handleCalcInput('4')} className="p-2 bg-white hover:bg-slate-100 text-slate-800 font-bold rounded-xl border border-slate-200/80 shadow-2xs">4</button>
+                    <button type="button" onClick={() => handleCalcInput('5')} className="p-2 bg-white hover:bg-slate-100 text-slate-800 font-bold rounded-xl border border-slate-200/80 shadow-2xs">5</button>
+                    <button type="button" onClick={() => handleCalcInput('6')} className="p-2 bg-white hover:bg-slate-100 text-slate-800 font-bold rounded-xl border border-slate-200/80 shadow-2xs">6</button>
+                    <button type="button" onClick={() => handleCalcInput('-')} className="p-2 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold rounded-xl border border-amber-200">-</button>
 
-                    <button type="button" onClick={() => handleCalcInput('1')} className="p-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl">1</button>
-                    <button type="button" onClick={() => handleCalcInput('2')} className="p-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl">2</button>
-                    <button type="button" onClick={() => handleCalcInput('3')} className="p-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl">3</button>
-                    <button type="button" onClick={() => handleCalcInput('+')} className="p-2 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-xl">+</button>
+                    <button type="button" onClick={() => handleCalcInput('1')} className="p-2 bg-white hover:bg-slate-100 text-slate-800 font-bold rounded-xl border border-slate-200/80 shadow-2xs">1</button>
+                    <button type="button" onClick={() => handleCalcInput('2')} className="p-2 bg-white hover:bg-slate-100 text-slate-800 font-bold rounded-xl border border-slate-200/80 shadow-2xs">2</button>
+                    <button type="button" onClick={() => handleCalcInput('3')} className="p-2 bg-white hover:bg-slate-100 text-slate-800 font-bold rounded-xl border border-slate-200/80 shadow-2xs">3</button>
+                    <button type="button" onClick={() => handleCalcInput('+')} className="p-2 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold rounded-xl border border-amber-200">+</button>
 
-                    <button type="button" onClick={() => handleCalcInput('0')} className="p-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl col-span-2">0</button>
-                    <button type="button" onClick={() => handleCalcInput('.')} className="p-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl">.</button>
-                    <button type="button" onClick={() => handleCalcInput('DEL')} className="p-2 bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold rounded-xl flex items-center justify-center">⌫</button>
+                    <button type="button" onClick={() => handleCalcInput('0')} className="p-2 bg-white hover:bg-slate-100 text-slate-800 font-bold rounded-xl border border-slate-200/80 shadow-2xs col-span-2">0</button>
+                    <button type="button" onClick={() => handleCalcInput('.')} className="p-2 bg-white hover:bg-slate-100 text-slate-800 font-bold rounded-xl border border-slate-200/80 shadow-2xs">.</button>
+                    <button type="button" onClick={() => handleCalcInput('DEL')} className="p-2 bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold rounded-xl border border-amber-200 flex items-center justify-center">⌫</button>
                   </div>
 
                   <button
                     type="button"
                     onClick={handleApplyCalcResult}
-                    className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-1.5 transition-all"
+                    className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition-all"
                   >
                     <Check className="w-4 h-4" />
                     <span>Valider le calcul ({evaluateCalc(calcExpr) ?? (parseFloat(amount) || 0)} {budgetData.currency})</span>
@@ -809,12 +809,12 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
               <button
                 type="submit"
                 disabled={!amount || !itemId}
-                className={`w-2/3 py-3 rounded-2xl font-bold text-sm shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+                className={`w-2/3 py-3 rounded-2xl font-bold text-sm shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                   editingTransaction
                     ? 'bg-teal-600 hover:bg-teal-500 text-white'
                     : txType === 'income'
                     ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
-                    : 'bg-slate-900 hover:bg-slate-800 text-white'
+                    : 'bg-emerald-600 hover:bg-emerald-500 text-white'
                 }`}
               >
                 {editingTransaction

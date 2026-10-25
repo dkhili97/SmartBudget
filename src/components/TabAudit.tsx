@@ -130,10 +130,10 @@ export const TabAudit: React.FC<TabAuditProps> = ({
         <button
           onClick={runAudit}
           disabled={loading}
-          className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs flex items-center justify-center space-x-2 shadow-xs transition-all disabled:opacity-50 shrink-0"
+          className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold text-xs flex items-center justify-center space-x-2 shadow-2xs transition-all disabled:opacity-50 shrink-0"
         >
           <RefreshCw
-            className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-emerald-400' : 'text-emerald-400'}`}
+            className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-emerald-600' : 'text-emerald-600'}`}
           />
           <span>{loading ? 'Analyse en cours...' : "Actualiser l'audit"}</span>
         </button>
@@ -250,29 +250,29 @@ export const TabAudit: React.FC<TabAuditProps> = ({
       </div>
 
       {/* Interactive "What-If" Savings Simulator */}
-      <div className="p-5 sm:p-6 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white rounded-[28px] border border-slate-800 shadow-lg space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700/80 pb-3">
+      <div className="p-5 sm:p-6 bg-gradient-to-br from-white via-emerald-50/40 to-teal-50/30 text-slate-800 rounded-[28px] border border-emerald-200/80 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-emerald-100/90 pb-3">
           <div>
             <div className="flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-emerald-400" />
-              <h3 className="text-sm font-bold text-white">
+              <Sliders className="w-4 h-4 text-emerald-600" />
+              <h3 className="text-sm font-bold text-slate-900">
                 Simulateur Interactif d'Optimisation ("What-If")
               </h3>
             </div>
-            <p className="text-[11px] text-slate-300 mt-0.5">
+            <p className="text-[11px] text-slate-500 mt-0.5">
               Simulez une réduction de vos dépenses variables pour projeter votre gain d'épargne
             </p>
           </div>
-          <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 self-start sm:self-auto">
+          <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 self-start sm:self-auto">
             +{totalSimulatedYearlyGain} {budgetData.currency} / an
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-2">
+          <div className="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-2">
             <div className="flex justify-between text-xs">
-              <span className="font-semibold text-slate-200">Optimisation Plaisirs & Envies</span>
-              <span className="font-mono font-bold text-amber-400">-{wantsCutPercent}%</span>
+              <span className="font-semibold text-slate-700">Optimisation Plaisirs & Envies</span>
+              <span className="font-mono font-bold text-amber-600">-{wantsCutPercent}%</span>
             </div>
             <input
               type="range"
@@ -281,20 +281,20 @@ export const TabAudit: React.FC<TabAuditProps> = ({
               step={5}
               value={wantsCutPercent}
               onChange={(e) => setWantsCutPercent(Number(e.target.value))}
-              className="w-full accent-emerald-500 cursor-pointer"
+              className="w-full accent-emerald-600 cursor-pointer"
             />
-            <p className="text-[10px] text-slate-400 flex justify-between">
+            <p className="text-[10px] text-slate-500 flex justify-between">
               <span>Base: {baseWants.toFixed(0)} {budgetData.currency}</span>
-              <span className="text-emerald-400 font-mono font-bold">
+              <span className="text-emerald-700 font-mono font-bold">
                 Gain: +{monthlyGainFromWants.toFixed(0)} {budgetData.currency}/mois
               </span>
             </p>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-2">
+          <div className="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-2">
             <div className="flex justify-between text-xs">
-              <span className="font-semibold text-slate-200">Optimisation Besoins Courants</span>
-              <span className="font-mono font-bold text-teal-300">-{needsCutPercent}%</span>
+              <span className="font-semibold text-slate-700">Optimisation Besoins Courants</span>
+              <span className="font-mono font-bold text-teal-700">-{needsCutPercent}%</span>
             </div>
             <input
               type="range"
@@ -303,25 +303,25 @@ export const TabAudit: React.FC<TabAuditProps> = ({
               step={5}
               value={needsCutPercent}
               onChange={(e) => setNeedsCutPercent(Number(e.target.value))}
-              className="w-full accent-emerald-500 cursor-pointer"
+              className="w-full accent-emerald-600 cursor-pointer"
             />
-            <p className="text-[10px] text-slate-400 flex justify-between">
+            <p className="text-[10px] text-slate-500 flex justify-between">
               <span>Base: {baseNeeds.toFixed(0)} {budgetData.currency}</span>
-              <span className="text-emerald-400 font-mono font-bold">
+              <span className="text-emerald-700 font-mono font-bold">
                 Gain: +{monthlyGainFromNeeds.toFixed(0)} {budgetData.currency}/mois
               </span>
             </p>
           </div>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-emerald-950/70 border border-emerald-700/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/90 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="space-y-0.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300 block">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 block">
               Potentiel d'Épargne Supplémentaire
             </span>
-            <p className="text-xs text-white font-semibold">
-              +<span className="text-base font-mono font-extrabold text-emerald-400">{totalSimulatedMonthlyGain} {budgetData.currency}</span> / mois soit{' '}
-              <span className="font-mono font-bold text-emerald-300">
+            <p className="text-xs text-slate-800 font-semibold">
+              +<span className="text-base font-mono font-extrabold text-emerald-700">{totalSimulatedMonthlyGain} {budgetData.currency}</span> / mois soit{' '}
+              <span className="font-mono font-bold text-emerald-800">
                 +{totalSimulatedYearlyGain} {budgetData.currency}
               </span>{' '}
               sur 12 mois
@@ -331,7 +331,7 @@ export const TabAudit: React.FC<TabAuditProps> = ({
             <button
               type="button"
               onClick={handleApplySimulatedRatios}
-              className="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-95 shrink-0"
+              className="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95 shrink-0"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Appliquer ces ratios cibles</span>

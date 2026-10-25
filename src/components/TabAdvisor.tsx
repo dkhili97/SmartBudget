@@ -125,16 +125,16 @@ Si nécessaire, je peux vous proposer des **ajustements automatiques** de vos al
   return (
     <div className="flex flex-col h-[78vh] max-h-[700px] bg-white border border-slate-100 rounded-[32px] shadow-sm overflow-hidden mb-24 animate-fadeIn">
       {/* Header */}
-      <div className="p-4 bg-emerald-900 text-white border-b border-emerald-800 flex justify-between items-center">
+      <div className="p-4 bg-gradient-to-r from-emerald-50/90 via-teal-50/50 to-white text-slate-800 border-b border-emerald-100 flex justify-between items-center">
         <div className="flex items-center space-x-3">
-          <div className="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center shadow-xs">
+          <div className="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center shadow-2xs">
             <Bot className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
-              FinExpert AI <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+              FinExpert AI <Sparkles className="w-3.5 h-3.5 text-amber-500" />
             </h3>
-            <p className="text-[10px] text-emerald-200 font-medium">
+            <p className="text-[10px] text-emerald-700 font-medium">
               Conseiller & Ajusteur Financier Intelligent
             </p>
           </div>
@@ -142,7 +142,7 @@ Si nécessaire, je peux vous proposer des **ajustements automatiques** de vos al
 
         <button
           onClick={handleClearHistory}
-          className="p-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-emerald-200 hover:text-white transition-colors border border-emerald-700 text-xs"
+          className="p-1.5 rounded-xl bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 transition-colors border border-slate-200 text-xs"
           title="Effacer la discussion"
         >
           <Trash2 className="w-4 h-4" />
@@ -176,7 +176,7 @@ Si nécessaire, je peux vous proposer des **ajustements automatiques** de vos al
               <div
                 className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 text-xs font-bold ${
                   isUser
-                    ? 'bg-slate-900 text-white shadow-xs'
+                    ? 'bg-emerald-600 text-white shadow-2xs'
                     : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
                 }`}
               >

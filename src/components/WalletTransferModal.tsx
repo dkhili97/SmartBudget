@@ -131,7 +131,7 @@ export const WalletTransferModal: React.FC<WalletTransferModalProps> = ({
   const getWalletTypeBadge = (type: WalletAccount['type']) => {
     switch (type) {
       case 'checking':
-        return <span className="bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold px-2 py-0.5 rounded-full">💳 Courant</span>;
+        return <span className="bg-teal-50 text-teal-700 border border-teal-200 text-[10px] font-bold px-2 py-0.5 rounded-full">💳 Courant</span>;
       case 'savings':
         return <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">🏦 Épargne</span>;
       case 'cash':
@@ -139,7 +139,7 @@ export const WalletTransferModal: React.FC<WalletTransferModalProps> = ({
       case 'emergency':
         return <span className="bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold px-2 py-0.5 rounded-full">🛡️ Urgence</span>;
       case 'investment':
-        return <span className="bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-bold px-2 py-0.5 rounded-full">📈 Placement</span>;
+        return <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">📈 Placement</span>;
     }
   };
 
@@ -171,12 +171,12 @@ export const WalletTransferModal: React.FC<WalletTransferModalProps> = ({
         </div>
 
         {/* Global Balance Banner */}
-        <div className="mt-4 p-3.5 bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl flex justify-between items-center shadow-xs">
+        <div className="mt-4 p-3.5 bg-gradient-to-r from-emerald-50/90 via-teal-50/50 to-slate-50 border border-emerald-200/80 text-slate-800 rounded-2xl flex justify-between items-center shadow-2xs">
           <div>
-            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Solde Total Cumulé</span>
-            <span className="text-lg font-black text-emerald-400">{totalBalance.toFixed(2)} {currency}</span>
+            <span className="text-[10px] text-emerald-800 font-bold uppercase tracking-wider block">Solde Total Cumulé</span>
+            <span className="text-lg font-black text-emerald-700 font-mono">{totalBalance.toFixed(2)} {currency}</span>
           </div>
-          <span className="text-xs text-slate-300 font-medium bg-slate-800/80 px-2.5 py-1 rounded-xl border border-slate-700">
+          <span className="text-xs text-emerald-800 font-semibold bg-white px-2.5 py-1 rounded-xl border border-emerald-200 shadow-2xs">
             {wallets.length} Comptes Actifs
           </span>
         </div>

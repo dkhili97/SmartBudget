@@ -246,66 +246,66 @@ export const BackupManagerModal: React.FC<BackupManagerModalProps> = ({
         </div>
 
         {/* System Integrity & Safety Audit Card */}
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-950 text-white border border-emerald-800/40 shadow-lg space-y-3">
-          <div className="flex items-center justify-between border-b border-emerald-800/40 pb-2.5">
+        <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-50/90 via-teal-50/40 to-white text-slate-800 border border-emerald-200/80 shadow-xs space-y-3">
+          <div className="flex items-center justify-between border-b border-emerald-200/60 pb-2.5">
             <div className="flex items-center space-x-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span className="text-xs font-extrabold tracking-wide uppercase text-emerald-300">
+              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <span className="text-xs font-extrabold tracking-wide uppercase text-emerald-900">
                 Check d'Intégrité & Fiabilité Système
               </span>
             </div>
             <button
               onClick={runIntegrityAudit}
               disabled={isRunningCheck}
-              className="text-[11px] font-bold text-emerald-300 hover:text-emerald-100 flex items-center space-x-1 bg-emerald-900/60 hover:bg-emerald-800/80 px-2.5 py-1 rounded-lg border border-emerald-700/50 transition-all disabled:opacity-50"
+              className="text-[11px] font-bold text-emerald-800 hover:text-emerald-950 flex items-center space-x-1 bg-white hover:bg-emerald-100/70 px-2.5 py-1 rounded-lg border border-emerald-200 transition-all disabled:opacity-50 shadow-2xs"
             >
-              <RefreshCw className={`w-3 h-3 ${isRunningCheck ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3 h-3 text-emerald-600 ${isRunningCheck ? 'animate-spin' : ''}`} />
               <span>Tester l'Intégrité</span>
             </button>
           </div>
 
           {integrityReport && (
             <div className="space-y-2.5 text-xs">
-              <div className="flex items-center justify-between bg-emerald-900/30 p-2 rounded-xl border border-emerald-700/30">
-                <span className="font-semibold text-emerald-200">Diagnostic Global :</span>
-                <span className="inline-flex items-center space-x-1 bg-emerald-500/20 text-emerald-300 font-bold px-2 py-0.5 rounded-full border border-emerald-500/30 text-[11px]">
-                  <CheckCircle className="w-3 h-3 text-emerald-400" />
+              <div className="flex items-center justify-between bg-white/90 p-2 rounded-xl border border-emerald-200/70">
+                <span className="font-semibold text-emerald-950">Diagnostic Global :</span>
+                <span className="inline-flex items-center space-x-1 bg-emerald-50 text-emerald-800 font-bold px-2 py-0.5 rounded-full border border-emerald-200 text-[11px]">
+                  <CheckCircle className="w-3 h-3 text-emerald-600" />
                   <span>100% Sécurisé & Zéro Perte</span>
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-                <div className="p-2 rounded-xl bg-slate-800/70 border border-slate-700/50">
-                  <span className="text-slate-400 block font-medium">📦 Base Locale Persistante</span>
-                  <span className="font-bold text-slate-100">
+                <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
+                  <span className="text-slate-500 block font-medium">📦 Base Locale Persistante</span>
+                  <span className="font-bold text-slate-800">
                     {integrityReport.storageValid ? 'Intègre & Active' : 'Erreur'} (
                     {Math.round(integrityReport.storageSizeBytes / 1024)} Ko)
                   </span>
-                  <span className="block text-[10px] text-slate-400 mt-0.5">
+                  <span className="block text-[10px] text-slate-500 mt-0.5">
                     {integrityReport.txCount} transactions | {integrityReport.itemCount} postes
                   </span>
                 </div>
 
-                <div className="p-2 rounded-xl bg-slate-800/70 border border-slate-700/50">
-                  <span className="text-slate-400 block font-medium">⏱️ Sauvegarde Auto 12H</span>
-                  <span className="font-bold text-emerald-400">{integrityReport.cycle12hStatus}</span>
-                  <span className="block text-[10px] text-slate-400 mt-0.5">
+                <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
+                  <span className="text-slate-500 block font-medium">⏱️ Sauvegarde Auto 12H</span>
+                  <span className="font-bold text-emerald-700">{integrityReport.cycle12hStatus}</span>
+                  <span className="block text-[10px] text-slate-500 mt-0.5">
                     Surveillance d'arrière-plan continue
                   </span>
                 </div>
 
-                <div className="p-2 rounded-xl bg-slate-800/70 border border-slate-700/50">
-                  <span className="text-slate-400 block font-medium">🗄️ Instantanés de Récupération</span>
-                  <span className="font-bold text-slate-100">{integrityReport.backupsCount} sauvegardes prêtes</span>
-                  <span className="block text-[10px] text-slate-400 mt-0.5">
+                <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
+                  <span className="text-slate-500 block font-medium">🗄️ Instantanés de Récupération</span>
+                  <span className="font-bold text-slate-800">{integrityReport.backupsCount} sauvegardes prêtes</span>
+                  <span className="block text-[10px] text-slate-500 mt-0.5">
                     Dernière: {integrityReport.lastBackupDate}
                   </span>
                 </div>
 
-                <div className="p-2 rounded-xl bg-slate-800/70 border border-slate-700/50">
-                  <span className="text-slate-400 block font-medium">📁 Projets Mensuels Archivés</span>
-                  <span className="font-bold text-slate-100">{integrityReport.archivesCount} archives indépendantes</span>
-                  <span className="block text-[10px] text-slate-400 mt-0.5">
+                <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
+                  <span className="text-slate-500 block font-medium">📁 Projets Mensuels Archivés</span>
+                  <span className="font-bold text-slate-800">{integrityReport.archivesCount} archives indépendantes</span>
+                  <span className="block text-[10px] text-slate-500 mt-0.5">
                     Snapshots isolés & restaurables
                   </span>
                 </div>
@@ -335,7 +335,7 @@ export const BackupManagerModal: React.FC<BackupManagerModalProps> = ({
             />
             <button
               onClick={handleCreateManualBackup}
-              className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-all"
+              className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-all shadow-2xs"
             >
               Sauvegarder
             </button>

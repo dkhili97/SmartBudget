@@ -134,19 +134,19 @@ export const ProjectsManagerModal: React.FC<ProjectsManagerModalProps> = ({
           
           {/* Active Project Highlight Banner */}
           {activeProject && (
-            <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-900 text-white border border-emerald-500/40 shadow-lg space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-emerald-800/50 pb-2.5">
+            <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-50/90 via-teal-50/40 to-white text-slate-800 border border-emerald-200/90 shadow-xs space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-emerald-100 pb-2.5">
                 <div className="flex items-center space-x-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-                  <span className="text-[11px] font-black uppercase tracking-wider text-emerald-300">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+                  <span className="text-[11px] font-black uppercase tracking-wider text-emerald-800">
                     Projet Actuel en Cours d'Utilisation
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono font-bold bg-emerald-900/60 px-2.5 py-0.5 rounded-lg border border-emerald-700/50 text-emerald-200">
+                  <span className="text-xs font-mono font-bold bg-white px-2.5 py-0.5 rounded-lg border border-emerald-200 text-emerald-800">
                     {activeProject.periodMonth}
                   </span>
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-[10px] text-slate-500">
                     {activeProject.itemsCount} postes | {activeProject.transactionsCount} opérations
                   </span>
                 </div>
@@ -154,27 +154,27 @@ export const ProjectsManagerModal: React.FC<ProjectsManagerModalProps> = ({
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-base sm:text-lg font-black capitalize text-white flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-emerald-400" />
+                  <h3 className="text-base sm:text-lg font-black capitalize text-slate-900 flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-emerald-600" />
                     <span>{activeProject.label}</span>
                   </h3>
-                  <p className="text-xs text-slate-300 mt-0.5">
+                  <p className="text-xs text-slate-500 mt-0.5">
                     Toutes vos nouvelles dépenses et modifications sont enregistrées sur ce projet.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                  <div className="p-2 rounded-xl bg-slate-800/80 border border-slate-700/50">
+                  <div className="p-2 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
                     <span className="text-[9px] text-slate-400 uppercase font-bold block">Budget</span>
-                    <span className="font-mono font-black text-slate-100">{activeProject.allocatedBudget} {currency}</span>
+                    <span className="font-mono font-black text-slate-900">{activeProject.allocatedBudget} {currency}</span>
                   </div>
-                  <div className="p-2 rounded-xl bg-slate-800/80 border border-slate-700/50">
+                  <div className="p-2 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
                     <span className="text-[9px] text-slate-400 uppercase font-bold block">Dépensé</span>
-                    <span className="font-mono font-black text-amber-400">{activeProject.totalSpent} {currency}</span>
+                    <span className="font-mono font-black text-amber-600">{activeProject.totalSpent} {currency}</span>
                   </div>
-                  <div className="p-2 rounded-xl bg-emerald-900/40 border border-emerald-700/50">
-                    <span className="text-[9px] text-emerald-300 uppercase font-bold block">Disponible</span>
-                    <span className="font-mono font-black text-emerald-300">{activeProject.remainingBalance} {currency}</span>
+                  <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200/80 shadow-2xs">
+                    <span className="text-[9px] text-emerald-700 uppercase font-bold block">Disponible</span>
+                    <span className="font-mono font-black text-emerald-700">{activeProject.remainingBalance} {currency}</span>
                   </div>
                 </div>
               </div>

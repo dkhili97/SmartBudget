@@ -292,9 +292,9 @@ export const TabGoals: React.FC<TabGoalsProps> = ({
       case 'emergency':
         return <span className="bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold px-2 py-0.5 rounded-full">🛡️ Urgence</span>;
       case 'housing':
-        return <span className="bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold px-2 py-0.5 rounded-full">🏠 Logement</span>;
+        return <span className="bg-teal-50 text-teal-700 border border-teal-200 text-[10px] font-bold px-2 py-0.5 rounded-full">🏠 Logement</span>;
       case 'travel':
-        return <span className="bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-bold px-2 py-0.5 rounded-full">✈️ Voyage</span>;
+        return <span className="bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-full">✈️ Voyage</span>;
       case 'investment':
         return <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">📈 Investissement</span>;
       case 'vehicle':
@@ -328,22 +328,22 @@ export const TabGoals: React.FC<TabGoalsProps> = ({
       )}
 
       {/* Header Banner */}
-      <div className="p-5 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white rounded-3xl shadow-lg border border-slate-700 relative overflow-hidden">
+      <div className="p-5 bg-gradient-to-br from-white via-emerald-50/40 to-teal-50/30 text-slate-800 rounded-3xl shadow-xs border border-emerald-200/80 relative overflow-hidden">
         <div className="relative z-10 space-y-3">
-          <div className="flex justify-between items-start">
+          <div className="flex justify-between items-start gap-3">
             <div>
-              <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold mb-2">
-                <Target className="w-3.5 h-3.5" />
+              <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold mb-2">
+                <Target className="w-3.5 h-3.5 text-emerald-600" />
                 <span>Rubrique Objectifs Financiers</span>
               </div>
-              <h2 className="text-lg font-black text-white">Suivi & Atteinte du Portefeuille</h2>
-              <p className="text-xs text-slate-300">
+              <h2 className="text-lg font-black text-slate-900">Suivi & Atteinte du Portefeuille</h2>
+              <p className="text-xs text-slate-500">
                 Planification intelligente, versements réguliers et synchronisation dans l'Historique.
               </p>
             </div>
             <button
               onClick={handleOpenAddModal}
-              className="py-2.5 px-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-2xl flex items-center space-x-1.5 shadow-md transition-all active:scale-95"
+              className="py-2.5 px-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-2xl flex items-center space-x-1.5 shadow-xs transition-all active:scale-95 shrink-0"
             >
               <Plus className="w-4 h-4" />
               <span>Nouvel Objectif</span>
@@ -351,22 +351,22 @@ export const TabGoals: React.FC<TabGoalsProps> = ({
           </div>
 
           {/* Overview Stats Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-slate-700/60 text-xs">
-            <div className="bg-slate-800/80 p-2.5 rounded-2xl border border-slate-700">
-              <span className="text-[10px] text-slate-400 block font-medium">Épargne Totale</span>
-              <span className="text-sm font-black text-emerald-400">{totalCurrent.toFixed(0)} {currency}</span>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-emerald-100/90 text-xs">
+            <div className="bg-white/95 p-2.5 rounded-2xl border border-slate-200/80 shadow-2xs">
+              <span className="text-[10px] text-slate-500 block font-medium">Épargne Totale</span>
+              <span className="text-sm font-black text-emerald-700 font-mono">{totalCurrent.toFixed(0)} {currency}</span>
             </div>
-            <div className="bg-slate-800/80 p-2.5 rounded-2xl border border-slate-700">
-              <span className="text-[10px] text-slate-400 block font-medium">Cible Totale</span>
-              <span className="text-sm font-black text-white">{totalTarget.toFixed(0)} {currency}</span>
+            <div className="bg-white/95 p-2.5 rounded-2xl border border-slate-200/80 shadow-2xs">
+              <span className="text-[10px] text-slate-500 block font-medium">Cible Totale</span>
+              <span className="text-sm font-black text-slate-900 font-mono">{totalTarget.toFixed(0)} {currency}</span>
             </div>
-            <div className="bg-slate-800/80 p-2.5 rounded-2xl border border-slate-700">
-              <span className="text-[10px] text-slate-400 block font-medium">Progression Globale</span>
-              <span className="text-sm font-black text-emerald-300">{overallProgress}%</span>
+            <div className="bg-white/95 p-2.5 rounded-2xl border border-slate-200/80 shadow-2xs">
+              <span className="text-[10px] text-slate-500 block font-medium">Progression Globale</span>
+              <span className="text-sm font-black text-teal-700 font-mono">{overallProgress}%</span>
             </div>
-            <div className="bg-slate-800/80 p-2.5 rounded-2xl border border-slate-700">
-              <span className="text-[10px] text-slate-400 block font-medium">Allocation Mensuelle</span>
-              <span className="text-sm font-black text-amber-300">{totalMonthlyAllocated} / {savingsEnvelope} {currency}</span>
+            <div className="bg-white/95 p-2.5 rounded-2xl border border-slate-200/80 shadow-2xs">
+              <span className="text-[10px] text-slate-500 block font-medium">Allocation Mensuelle</span>
+              <span className="text-sm font-black text-amber-700 font-mono">{totalMonthlyAllocated} / {savingsEnvelope} {currency}</span>
             </div>
           </div>
         </div>

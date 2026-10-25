@@ -173,10 +173,10 @@ export const TabActivities: React.FC<TabActivitiesProps> = ({
           <div className="flex items-center space-x-1.5 self-start sm:self-auto">
             <button
               onClick={handleExportExpensesCSV}
-              className="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs"
+              className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-2xs"
               title="Exporter les dépenses au format CSV"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
+              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
               <span>Export CSV</span>
             </button>
 
@@ -282,13 +282,13 @@ export const TabActivities: React.FC<TabActivitiesProps> = ({
       {/* SECTION 0: PROJETS & PÉRIODES */}
       {activeSubTab === 'reporting' && (
         <div className="space-y-4 animate-fadeIn">
-          <div className="p-4 bg-emerald-900 text-white rounded-[24px] shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <div className="p-4 bg-gradient-to-r from-emerald-50/90 via-teal-50/50 to-white border border-emerald-200/80 text-slate-800 rounded-[24px] shadow-2xs flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div>
-              <h3 className="text-sm font-bold flex items-center gap-2">
-                <FolderKanban className="w-4 h-4 text-emerald-300" />
+              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <FolderKanban className="w-4 h-4 text-emerald-600" />
                 <span>Mes Projets & Historique des Périodes Mensuelles</span>
               </h3>
-              <p className="text-[11px] text-emerald-200 mt-0.5">
+              <p className="text-[11px] text-slate-500 mt-0.5">
                 Consultez, réactivez et comparez tous vos budgets mensuels ({unifiedProjects.length} projets enregistrés).
               </p>
             </div>
@@ -296,7 +296,7 @@ export const TabActivities: React.FC<TabActivitiesProps> = ({
               <button
                 type="button"
                 onClick={onOpenNewPeriodModal}
-                className="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-xs shrink-0"
+                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-2xs shrink-0"
               >
                 <FolderPlus className="w-3.5 h-3.5" />
                 <span>Nouveau Projet</span>
@@ -321,30 +321,30 @@ export const TabActivities: React.FC<TabActivitiesProps> = ({
                   key={proj.periodMonth}
                   className={`p-5 bg-white border rounded-[28px] shadow-xs space-y-3 transition-colors ${
                     isCurrent
-                      ? 'border-emerald-400 bg-emerald-50/20 ring-1 ring-emerald-300'
-                      : 'border-slate-200/90 hover:border-emerald-300'
+                      ? 'border-emerald-300 bg-emerald-50/20'
+                      : 'border-slate-200/90 hover:border-emerald-200'
                   }`}
                 >
                   {/* Reporting Header Line */}
-                  <div className={`p-3.5 rounded-2xl flex flex-col sm:flex-row justify-between sm:items-center gap-2 ${
-                    isCurrent ? 'bg-emerald-950 text-white' : 'bg-slate-900 text-white'
+                  <div className={`p-3.5 rounded-2xl border flex flex-col sm:flex-row justify-between sm:items-center gap-2 ${
+                    isCurrent ? 'bg-emerald-50/80 border-emerald-200/80 text-slate-800' : 'bg-slate-50/90 border-slate-200/80 text-slate-800'
                   }`}>
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block">
+                        <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider block">
                           📆 Projet {proj.label} ({proj.periodMonth}) — Horodatage : {proj.recordDate}
                         </span>
                         {isCurrent && (
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-black text-[9px]">
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white font-black text-[9px]">
                             ACTIF EN COURS
                           </span>
                         )}
                       </div>
-                      <p className="text-xs font-semibold leading-relaxed text-slate-100">
+                      <p className="text-xs font-semibold leading-relaxed text-slate-700">
                         Budget alloué :{' '}
-                        <strong className="text-emerald-400 font-mono text-sm">{proj.allocatedBudget} {currency}</strong>, stratégie{' '}
-                        <strong className="text-slate-200">{strategyLabel}</strong> avec un solde restant de{' '}
-                        <strong className="text-emerald-300 font-mono">{proj.remainingBalance} {currency}</strong>.
+                        <strong className="text-emerald-700 font-mono text-sm">{proj.allocatedBudget} {currency}</strong>, stratégie{' '}
+                        <strong className="text-slate-900">{strategyLabel}</strong> avec un solde restant de{' '}
+                        <strong className="text-emerald-700 font-mono">{proj.remainingBalance} {currency}</strong>.
                       </p>
                     </div>
 
@@ -352,7 +352,7 @@ export const TabActivities: React.FC<TabActivitiesProps> = ({
                       <button
                         type="button"
                         onClick={() => onSwitchToPeriod(proj.periodMonth)}
-                        className="self-start sm:self-center px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-xs shrink-0"
+                        className="self-start sm:self-center px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-2xs shrink-0"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         <span>Activer ce Projet</span>
@@ -416,7 +416,7 @@ export const TabActivities: React.FC<TabActivitiesProps> = ({
                 onClick={() => setCategoryFilter('all')}
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all shrink-0 ${
                   categoryFilter === 'all'
-                    ? 'bg-slate-900 text-white'
+                    ? 'bg-emerald-600 text-white'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >

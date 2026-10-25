@@ -40,33 +40,33 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
     <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fadeIn">
       <div className="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] border border-slate-200">
         {/* Header */}
-        <div className="bg-slate-900 text-white p-4 sm:p-5 flex justify-between items-center shrink-0">
+        <div className="bg-gradient-to-r from-emerald-50/90 via-teal-50/50 to-white text-slate-800 p-4 sm:p-5 flex justify-between items-center border-b border-emerald-100 shrink-0">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center">
-              <BookOpen className="w-5 h-5 text-emerald-400" />
+            <div className="w-10 h-10 rounded-2xl bg-white border border-emerald-200 flex items-center justify-center shadow-2xs">
+              <BookOpen className="w-5 h-5 text-emerald-600" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-base">Documentation & Guide LexBudget</h3>
-                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                <h3 className="font-bold text-base text-slate-900">Documentation & Guide LexBudget</h3>
+                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800 border border-emerald-200">
                   v1.4.0
                 </span>
               </div>
-              <p className="text-[11px] text-slate-300 mt-0.5">
+              <p className="text-[11px] text-slate-500 mt-0.5">
                 Manuel complet d&apos;utilisation, méthode 50/30/20 et synchronisation GitHub
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 bg-white/10 rounded-full hover:bg-white/20 transition-colors"
+            className="p-1.5 bg-white hover:bg-slate-100 text-slate-500 border border-slate-200/80 rounded-full transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Section Tabs */}
-        <div className="bg-slate-100 px-3 py-2 border-b border-slate-200 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+        <div className="bg-slate-50 px-3 py-2 border-b border-slate-200/80 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
           {sections.map((sec) => {
             const Icon = sec.icon;
             const isActive = activeSection === sec.id;
@@ -76,11 +76,11 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
                 onClick={() => setActiveSection(sec.id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-all ${
                   isActive
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200/80'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'bg-white text-slate-600 hover:bg-slate-100/70 border border-slate-200/80'
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-emerald-400' : 'text-slate-400'}`} />
+                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-slate-400'}`} />
                 <span>{sec.label}</span>
               </button>
             );
@@ -226,12 +226,12 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
 
           {activeSection === 'github' && (
             <div className="space-y-4">
-              <div className="bg-slate-900 text-white rounded-2xl p-4 space-y-2.5">
-                <h4 className="text-sm font-bold text-emerald-400 flex items-center gap-2">
-                  <GitBranch className="w-4 h-4" />
+              <div className="bg-emerald-50/80 text-slate-800 border border-emerald-200/80 rounded-2xl p-4 space-y-2.5">
+                <h4 className="text-sm font-bold text-emerald-900 flex items-center gap-2">
+                  <GitBranch className="w-4 h-4 text-emerald-600" />
                   <span>Synchronisation des Mises à Jour avec GitHub</span>
                 </h4>
-                <p className="text-slate-300">
+                <p className="text-emerald-950/80">
                   Lorsque vous utilisez l&apos;application localement sur votre téléphone, le bouton <strong>Update</strong> de l&apos;en-tête vérifie si de nouvelles modifications ont été publiées sur GitHub ou sur le serveur.
                 </p>
               </div>

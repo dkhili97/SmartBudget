@@ -63,8 +63,8 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
           className="flex items-center space-x-2 text-left group shrink-0"
           title="Mon Compte & Synchro Firebase"
         >
-          <div className="w-8 h-8 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-white group-hover:bg-emerald-950 group-hover:border-emerald-600 transition-colors shadow-xs">
-            <Wallet className="w-4 h-4 text-emerald-400" />
+          <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200/90 flex items-center justify-center text-emerald-700 group-hover:bg-emerald-100 group-hover:border-emerald-300 transition-colors shadow-2xs">
+            <Wallet className="w-4 h-4 text-emerald-600" />
           </div>
           <div>
             <div className="flex items-center gap-1.5">

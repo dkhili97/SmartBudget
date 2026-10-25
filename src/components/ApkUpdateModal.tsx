@@ -312,8 +312,8 @@ export const ApkUpdateModal: React.FC<ApkUpdateModalProps> = ({
               <div
                 className={`p-4 rounded-2xl border transition-all ${
                   hasUpdate
-                    ? 'bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950 text-white border-emerald-500/60 shadow-lg'
-                    : 'bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white border-slate-700'
+                    ? 'bg-gradient-to-br from-emerald-50 via-teal-50/70 to-white text-slate-800 border-emerald-300 shadow-sm'
+                    : 'bg-gradient-to-br from-white via-emerald-50/40 to-teal-50/30 text-slate-800 border-emerald-200/80 shadow-xs'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -321,28 +321,28 @@ export const ApkUpdateModal: React.FC<ApkUpdateModalProps> = ({
                     <span
                       className={`inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
                         hasUpdate
-                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
-                          : 'bg-slate-800 text-slate-300 border border-slate-700'
+                          ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                          : 'bg-slate-100 text-slate-700 border border-slate-200'
                       }`}
                     >
                       {hasUpdate ? (
                         <>
-                          <Sparkles className="w-3 h-3 text-emerald-400" />
+                          <Sparkles className="w-3 h-3 text-emerald-600" />
                           <span>Changements Détectés dans AI Studio</span>
                         </>
                       ) : (
                         <>
-                          <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                           <span>APK & Code Synchronisés</span>
                         </>
                       )}
                     </span>
-                    <h3 className="text-sm font-bold text-white pt-1">
+                    <h3 className="text-sm font-bold text-slate-900 pt-1">
                       {hasUpdate
                         ? `Mise à jour v${updateInfo?.version || currentVersion} disponible pour votre application`
                         : `Votre application v${currentVersion} dispose de toutes les dernières fonctionnalités`}
                     </h3>
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-300 font-mono">
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 font-mono">
                       <span>Signature Code #{updateInfo?.buildHash || currentBuildHash || 'local'}</span>
                       {githubConfig?.lastInstalledBuildHash && (
                         <span>
@@ -356,7 +356,7 @@ export const ApkUpdateModal: React.FC<ApkUpdateModalProps> = ({
                   <button
                     onClick={handleRunCheck}
                     disabled={isCheckingUpdate || isUpdatingNow}
-                    className="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white font-bold text-xs flex items-center gap-1.5 shadow-md transition-all active:scale-95 shrink-0"
+                    className="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isCheckingUpdate ? 'animate-spin' : ''}`} />
                     <span>{isCheckingUpdate ? 'Scan...' : 'Vérifier MAJ'}</span>
@@ -364,8 +364,8 @@ export const ApkUpdateModal: React.FC<ApkUpdateModalProps> = ({
                 </div>
 
                 {githubConfig?.lastCheckedAt && (
-                  <p className="text-[10px] text-slate-400 mt-2.5 flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-emerald-400" />
+                  <p className="text-[10px] text-slate-500 mt-2.5 flex items-center gap-1">
+                    <Clock className="w-3 h-3 text-emerald-600" />
                     <span>
                       Dernier scan multi-canaux (Firestore + Serveur AI Studio + GitHub) :{' '}
                       {new Date(githubConfig.lastCheckedAt).toLocaleString('fr-FR', {
@@ -380,15 +380,15 @@ export const ApkUpdateModal: React.FC<ApkUpdateModalProps> = ({
 
                 {/* Differential New Features Detected Box */}
                 {newFeatures.length > 0 && (
-                  <div className="mt-3.5 p-3 rounded-xl bg-emerald-900/40 border border-emerald-400/40 space-y-2">
+                  <div className="mt-3.5 p-3 rounded-xl bg-white/90 border border-emerald-200 space-y-2 shadow-2xs">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5">
-                        <Layers className="w-3.5 h-3.5 text-emerald-400" />
+                      <span className="text-[11px] font-bold text-emerald-900 flex items-center gap-1.5">
+                        <Layers className="w-3.5 h-3.5 text-emerald-600" />
                         <span>
                           Nouvelles Fonctionnalités Détectées ({newFeatures.length})
                         </span>
                       </span>
-                      <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950">
+                      <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-600 text-white">
                         NOUVEAU DANS AI STUDIO
                       </span>
                     </div>
@@ -396,15 +396,15 @@ export const ApkUpdateModal: React.FC<ApkUpdateModalProps> = ({
                       {newFeatures.map((nf) => (
                         <div
                           key={nf.id}
-                          className="p-2 rounded-lg bg-slate-950/60 border border-emerald-500/20 text-xs"
+                          className="p-2 rounded-lg bg-emerald-50/50 border border-emerald-200/70 text-xs"
                         >
-                          <div className="font-bold text-white flex items-center justify-between">
+                          <div className="font-bold text-slate-900 flex items-center justify-between">
                             <span>{nf.title}</span>
-                            <span className="text-[10px] font-mono text-emerald-300">
+                            <span className="text-[10px] font-mono text-emerald-700">
                               v{nf.addedInVersion}
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-300 mt-0.5">{nf.description}</p>
+                          <p className="text-[11px] text-slate-600 mt-0.5">{nf.description}</p>
                         </div>
                       ))}
                     </div>
@@ -413,17 +413,17 @@ export const ApkUpdateModal: React.FC<ApkUpdateModalProps> = ({
 
                 {/* GitHub Latest Commit Details if fetched */}
                 {ghCommit && (
-                  <div className="mt-3 p-3 rounded-xl bg-slate-950/60 border border-emerald-500/30 space-y-1.5">
+                  <div className="mt-3 p-3 rounded-xl bg-white/90 border border-emerald-200/80 space-y-1.5 shadow-2xs">
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-bold text-emerald-400 flex items-center gap-1">
-                        <GitCommit className="w-3.5 h-3.5" />
+                      <span className="font-bold text-emerald-800 flex items-center gap-1">
+                        <GitCommit className="w-3.5 h-3.5 text-emerald-600" />
                         <span>Dernier Commit GitHub ({ghCommit.repoFullName}@{ghCommit.branch})</span>
                       </span>
-                      <span className="font-mono text-[10px] bg-emerald-950 text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-700/50">
+                      <span className="font-mono text-[10px] bg-emerald-50 text-emerald-800 px-1.5 py-0.5 rounded border border-emerald-200">
                         {ghCommit.shortSha}
                       </span>
                     </div>
-                    <p className="text-xs font-semibold text-white leading-snug">
+                    <p className="text-xs font-semibold text-slate-800 leading-snug">
                       {ghCommit.message}
                     </p>
                   </div>
@@ -431,12 +431,12 @@ export const ApkUpdateModal: React.FC<ApkUpdateModalProps> = ({
 
                 {/* Update Action Callout when update is detected */}
                 {hasUpdate && (
-                  <div className="mt-3.5 pt-3 border-t border-emerald-800/60 space-y-2.5">
-                    <div className="text-xs text-emerald-100 space-y-1">
-                      <p className="font-bold text-emerald-300">
+                  <div className="mt-3.5 pt-3 border-t border-emerald-200/70 space-y-2.5">
+                    <div className="text-xs text-slate-700 space-y-1">
+                      <p className="font-bold text-emerald-900">
                         Journal des changements détectés :
                       </p>
-                      <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-slate-200">
+                      <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-slate-600">
                         {(updateInfo?.releaseNotes || []).slice(0, 4).map((note, idx) => (
                           <li key={idx}>{note}</li>
                         ))}
@@ -447,7 +447,7 @@ export const ApkUpdateModal: React.FC<ApkUpdateModalProps> = ({
                       <button
                         onClick={() => handleConfirmAndApplyUpdate()}
                         disabled={isUpdatingNow}
-                        className="w-full py-3 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-lg transition-all active:scale-95"
+                        className="w-full py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-95"
                       >
                         <Download className="w-4 h-4 shrink-0" />
                         <span>
@@ -461,7 +461,7 @@ export const ApkUpdateModal: React.FC<ApkUpdateModalProps> = ({
                         <button
                           onClick={() => handleConfirmAndApplyUpdate(cloudRunUrl)}
                           disabled={isUpdatingNow}
-                          className="w-full py-3 px-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-95"
+                          className="w-full py-3 px-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-95"
                         >
                           <Cloud className="w-4 h-4 shrink-0" />
                           <span>Charger Version Live Cloud</span>
@@ -471,7 +471,7 @@ export const ApkUpdateModal: React.FC<ApkUpdateModalProps> = ({
                           href={resolvedApkDownloadUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="w-full py-3 px-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md transition-all"
+                          className="w-full py-3 px-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all"
                         >
                           <Smartphone className="w-4 h-4 shrink-0" />
                           <span>Télécharger le nouvel APK</span>
@@ -479,9 +479,9 @@ export const ApkUpdateModal: React.FC<ApkUpdateModalProps> = ({
                       ) : (
                         <button
                           onClick={() => setActiveSection('publish')}
-                          className="w-full py-3 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 font-bold text-xs flex items-center justify-center gap-1.5 transition-all"
+                          className="w-full py-3 px-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold text-xs flex items-center justify-center gap-1.5 transition-all"
                         >
-                          <Send className="w-3.5 h-3.5 shrink-0" />
+                          <Send className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
                           <span>Diffuser vers les APK</span>
                         </button>
                       )}
@@ -662,14 +662,14 @@ export const ApkUpdateModal: React.FC<ApkUpdateModalProps> = ({
           {activeSection === 'install' && (
             <>
               {/* How Antigravity APK Sync Works */}
-              <div className="p-4 bg-slate-900 text-white rounded-2xl space-y-2.5 border border-slate-800">
+              <div className="p-4 bg-gradient-to-br from-emerald-50/90 via-teal-50/40 to-white text-slate-800 rounded-2xl space-y-2.5 border border-emerald-200/80 shadow-xs">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <h3 className="text-xs font-bold text-emerald-400 uppercase tracking-wide">
+                  <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <h3 className="text-xs font-bold text-emerald-900 uppercase tracking-wide">
                     Fonctionnement de l'Export vers Antigravity (APK)
                   </h3>
                 </div>
-                <ol className="list-decimal pl-4 space-y-1.5 text-[11px] text-slate-200 leading-relaxed">
+                <ol className="list-decimal pl-4 space-y-1.5 text-[11px] text-slate-700 leading-relaxed">
                   <li>
                     <strong>Empreinte Embarquée</strong> : Lorsque vous exportez ce projet vers <strong>Antigravity</strong> pour créer l'APK, la version actuelle (<code>v{currentVersion}</code>) et la liste des fonctionnalités sont intégrées dans l'APK.
                   </li>
@@ -757,9 +757,9 @@ export const ApkUpdateModal: React.FC<ApkUpdateModalProps> = ({
                   <button
                     type="submit"
                     disabled={isCheckingUpdate}
-                    className="flex-1 py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors"
+                    className="flex-1 py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-2xs"
                   >
-                    <GitBranch className="w-3.5 h-3.5 text-emerald-400" />
+                    <GitBranch className="w-3.5 h-3.5 text-white" />
                     <span>Enregistrer & Tester la Connexion</span>
                   </button>
 
@@ -777,13 +777,13 @@ export const ApkUpdateModal: React.FC<ApkUpdateModalProps> = ({
 
               {/* Native PWA Prompt if supported */}
               {deferredPrompt && (
-                <div className="p-4 bg-emerald-950 text-white rounded-2xl space-y-2 border border-emerald-700">
-                  <p className="text-xs font-bold text-emerald-300">
+                <div className="p-4 bg-emerald-50 text-slate-800 rounded-2xl space-y-2 border border-emerald-200">
+                  <p className="text-xs font-bold text-emerald-900">
                     Installation Rapide PWA disponible sur cet appareil :
                   </p>
                   <button
                     onClick={handleInstallPwaNative}
-                    className="w-full py-2.5 px-4 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl flex items-center justify-center gap-2"
+                    className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-xs"
                   >
                     <Download className="w-4 h-4" />
                     <span>Installer l'Application Directement</span>

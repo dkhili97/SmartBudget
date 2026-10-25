@@ -282,12 +282,12 @@ export const TabPlanning: React.FC<TabPlanningProps> = ({
 
         {/* Custom Ratios inputs if custom */}
         {budgetData.strategy === 'custom' && (
-          <div className="p-4 rounded-2xl bg-slate-800 border border-slate-700 space-y-2">
+          <div className="p-4 rounded-2xl bg-emerald-50/40 border border-emerald-200/80 space-y-2">
             <div className="flex justify-between items-center mb-1">
-              <span className="text-xs font-bold text-emerald-300">Ratios Personnalisés</span>
+              <span className="text-xs font-bold text-emerald-900">Ratios Personnalisés</span>
               <span
                 className={`text-xs font-bold ${
-                  totalCustom === 100 ? 'text-emerald-400' : 'text-rose-400'
+                  totalCustom === 100 ? 'text-emerald-700' : 'text-rose-600'
                 }`}
               >
                 Total: {totalCustom}% {totalCustom === 100 ? '✓' : '(Doit être 100%)'}
@@ -295,7 +295,7 @@ export const TabPlanning: React.FC<TabPlanningProps> = ({
             </div>
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <label className="block text-[10px] text-slate-400 font-semibold mb-1">
+                <label className="block text-[10px] text-slate-600 font-semibold mb-1">
                   Besoins %
                 </label>
                 <input
@@ -307,11 +307,11 @@ export const TabPlanning: React.FC<TabPlanningProps> = ({
                       needs: parseFloat(e.target.value) || 0,
                     })
                   }
-                  className="w-full bg-slate-900 text-white font-mono font-bold text-center border border-slate-700 rounded-xl p-2 text-xs focus:outline-none"
+                  className="w-full bg-white text-slate-900 font-mono font-bold text-center border border-slate-200 rounded-xl p-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-slate-400 font-semibold mb-1">
+                <label className="block text-[10px] text-slate-600 font-semibold mb-1">
                   Plaisirs %
                 </label>
                 <input
@@ -323,11 +323,11 @@ export const TabPlanning: React.FC<TabPlanningProps> = ({
                       wants: parseFloat(e.target.value) || 0,
                     })
                   }
-                  className="w-full bg-slate-900 text-white font-mono font-bold text-center border border-slate-700 rounded-xl p-2 text-xs focus:outline-none"
+                  className="w-full bg-white text-slate-900 font-mono font-bold text-center border border-slate-200 rounded-xl p-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-slate-400 font-semibold mb-1">
+                <label className="block text-[10px] text-slate-600 font-semibold mb-1">
                   Épargne %
                 </label>
                 <input
@@ -339,12 +339,12 @@ export const TabPlanning: React.FC<TabPlanningProps> = ({
                       savings: parseFloat(e.target.value) || 0,
                     })
                   }
-                  className="w-full bg-slate-900 text-white font-mono font-bold text-center border border-slate-700 rounded-xl p-2 text-xs focus:outline-none"
+                  className="w-full bg-white text-slate-900 font-mono font-bold text-center border border-slate-200 rounded-xl p-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
             </div>
             {isCustomError && (
-              <p className="text-[11px] text-rose-400 font-semibold mt-2 flex items-center gap-1">
+              <p className="text-[11px] text-rose-600 font-semibold mt-2 flex items-center gap-1">
                 <AlertTriangle className="w-3.5 h-3.5" /> La somme des 3 catégories doit être égale à 100%.
               </p>
             )}
