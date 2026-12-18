@@ -1,4 +1,4 @@
-# Builds a signed APK and publishes a GitHub Release whenever the version in
+﻿# Builds a signed APK and publishes a GitHub Release whenever the version in
 # package.json changes on main. Installed apps check /releases/latest at startup,
 # show the notes from CHANGELOG.md, and offer to download + install.
 name: Release APK
@@ -19,7 +19,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Read version
         id: v
@@ -35,7 +35,7 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         if: steps.v.outputs.exists == 'false'
         with:
           node-version: 22
@@ -48,14 +48,12 @@ jobs:
           npm test
           npm run build
 
-      - uses: actions/setup-java@v4
+      # ubuntu-latest already ships the Android SDK (ANDROID_HOME) with licenses accepted.
+      - uses: actions/setup-java@v5
         if: steps.v.outputs.exists == 'false'
         with:
           distribution: temurin
           java-version: 21
-
-      - uses: android-actions/setup-android@v3
-        if: steps.v.outputs.exists == 'false'
 
       - name: Restore signing key
         if: steps.v.outputs.exists == 'false'
