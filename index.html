@@ -2,28 +2,25 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>SmartBudget Mobile & AI Financial Advisor</title>
-    <meta name="description" content="Application mobile de gestion de budget personnel avec planification 50/30/20, suivi des dépenses, graphiques et Conseiller AI Expert Financier." />
-    <meta name="theme-color" content="#0f172a" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Budget.AI" />
-    <link rel="manifest" href="/manifest.json" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>SmartBudget</title>
+    <meta name="description" content="Budget personnel par enveloppes avec assistant IA." />
+    <meta name="theme-color" content="#F5F7F4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0D1210" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      // Apply the saved theme before first paint to avoid a flash.
+      try {
+        var raw = localStorage.getItem('smartbudget.data.v2');
+        var t = raw ? (JSON.parse(raw).settings || {}).theme : 'system';
+        var dark = t === 'dark' || ((!t || t === 'system') && matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js')
-            .then(reg => console.log('SW Registered:', reg.scope))
-            .catch(err => console.log('SW Registration failed:', err));
-        });
-      }
-    </script>
   </body>
 </html>
-

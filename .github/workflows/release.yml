@@ -1,0 +1,94 @@
+# Builds a signed APK and publishes a GitHub Release whenever the version in
+# package.json changes on main. Installed apps check /releases/latest at startup,
+# show the notes from CHANGELOG.md, and offer to download + install.
+name: Release APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release v$VERSION already exists: nothing to publish (bump the version in package.json to release)."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.v.outputs.exists == 'false'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install, test, build web app
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - uses: actions/setup-java@v4
+        if: steps.v.outputs.exists == 'false'
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+        if: steps.v.outputs.exists == 'false'
+
+      - name: Restore signing key
+        if: steps.v.outputs.exists == 'false'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::Secret ANDROID_KEYSTORE_BASE64 missing. Run scripts/setup-github.ps1 once (see README)."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+
+      - name: Build signed APK
+        if: steps.v.outputs.exists == 'false'
+        env:
+          SB_KEYSTORE_FILE: ${{ runner.temp }}/release.keystore
+          SB_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SB_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SB_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          npx cap sync android
+          chmod +x android/gradlew
+          cd android && ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Publish GitHub Release
+        if: steps.v.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=${{ steps.v.outputs.version }}
+          cp android/app/build/outputs/apk/release/app-release.apk "SmartBudget-v$VERSION.apk"
+          node scripts/release-notes.mjs "$VERSION" > notes.md
+          gh release create "v$VERSION" "SmartBudget-v$VERSION.apk" \
+            --title "SmartBudget $VERSION" \
+            --notes-file notes.md \
+            --target "$GITHUB_SHA"
