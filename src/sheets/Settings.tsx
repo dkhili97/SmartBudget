@@ -1,4 +1,4 @@
-import {
+﻿import {
   Bell,
   ChevronLeft,
   ChevronRight,
@@ -288,13 +288,17 @@ function BackupPage() {
     if (drv.connected) driveList(false).then(setRemote).catch(() => {});
   }, []);
 
-  const run = async (id: string, fn: () => Promise<unknown>, ok?: string) => {
+  const [connectError, setConnectError] = useState('');
+
+  const run = async (id: string, fn: () => Promise<unknown>, ok?: string, onError?: (msg: string) => void) => {
     setBusy(id);
     try {
       await fn();
       if (ok) toast(ok);
     } catch (e: any) {
-      toast(e?.message || 'Opération impossible', { tone: 'error' });
+      const msg = e?.message || 'Opération impossible';
+      if (onError) onError(msg);
+      else toast(msg, { tone: 'error' });
     } finally {
       setBusy('');
     }
@@ -329,7 +333,17 @@ function BackupPage() {
                 <TextInput value={drv.webClientId || ''} onChange={(e) => updateSettings({ drive: { webClientId: e.target.value.trim() } })} placeholder="xxxx.apps.googleusercontent.com" />
               </>
             )}
-            <Button variant="primary" full className="mt-3" loading={busy === 'connect'} onClick={() => run('connect', connectDrive, 'Google Drive connecté')}>
+            {connectError && <p className="mt-3 rounded-xl bg-bad-soft p-3 text-[13px] leading-snug text-bad">{connectError}</p>}
+            <Button
+              variant="primary"
+              full
+              className="mt-3"
+              loading={busy === 'connect'}
+              onClick={() => {
+                setConnectError('');
+                run('connect', connectDrive, 'Google Drive connecté', setConnectError);
+              }}
+            >
               Connecter Google Drive
             </Button>
           </>

@@ -1,7 +1,7 @@
 {
   "name": "smartbudget",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "SmartBudget — budget personnel par enveloppes (50/30/20) avec assistant IA Gemini, sauvegarde Google Drive et mises à jour automatiques.",
   "type": "module",
   "scripts": {

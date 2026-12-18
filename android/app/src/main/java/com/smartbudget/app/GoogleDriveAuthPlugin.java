@@ -44,15 +44,23 @@ public class GoogleDriveAuthPlugin extends Plugin {
                 PluginCall call = pending;
                 pending = null;
                 if (call == null) return;
-                if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) {
-                    call.reject("Autorisation annulée", "CANCELED");
+                if (result.getData() == null) {
+                    call.reject("Autorisation annulée (code " + result.getResultCode() + ")", "CANCELED");
                     return;
                 }
+                // Even on RESULT_CANCELED, Google may put the real status (e.g. 10 DEVELOPER_ERROR) in the intent.
                 try {
                     AuthorizationResult r = Identity.getAuthorizationClient(getActivity()).getAuthorizationResultFromIntent(result.getData());
+                    if (result.getResultCode() != Activity.RESULT_OK && r.getAccessToken() == null) {
+                        call.reject("Autorisation annulée", "CANCELED");
+                        return;
+                    }
                     resolveWith(call, r);
                 } catch (ApiException e) {
-                    call.reject(e.getStatusCode() + ": " + e.getMessage(), String.valueOf(e.getStatusCode()));
+                    int sc = e.getStatusCode();
+                    // 16 = CANCELED by the user / dialog closed; anything else is a real error.
+                    String code = sc == 16 || sc == 12501 ? "CANCELED" : String.valueOf(sc);
+                    call.reject(sc + ": " + e.getMessage(), code);
                 }
             }
         );

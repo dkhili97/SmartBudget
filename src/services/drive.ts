@@ -22,9 +22,13 @@ export class DriveError extends Error {
 function explainNativeError(e: any): DriveError {
   const msg = String(e?.message || e || '');
   const code = String(e?.code || '');
-  if (code === 'CANCELED' || /cancel/i.test(msg)) return new DriveError('Connexion annulée.', 'cancelled');
+  if (code === 'CANCELED' || /annul|cancel/i.test(msg))
+    return new DriveError(
+      'Connexion annulée. Si vous n’avez pas fermé la fenêtre Google vous-même, la configuration Google Cloud est incomplète : API Google Drive activée, votre e-mail ajouté comme utilisateur test, client OAuth Android (package com.smartbudget.app + SHA-1). Voir README › Google Drive.',
+      'cancelled',
+    );
   if (code === 'NEED_CONSENT') return new DriveError('Autorisation Google requise.', 'consent');
-  if (/10:|DEVELOPER_ERROR|developer/i.test(msg))
+  if (code === '10' || /^10:|DEVELOPER_ERROR|developer/i.test(msg))
     return new DriveError('Google refuse l’application : le client OAuth Android (package + empreinte SHA-1) n’est pas configuré. Voir README › Google Drive.', 'not-configured');
   if (/network|7:/i.test(msg)) return new DriveError('Pas de connexion internet.', 'network');
   return new DriveError(msg || 'Connexion Google impossible.', 'other');

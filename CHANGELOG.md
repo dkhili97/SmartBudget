@@ -2,6 +2,10 @@
 
 Chaque section `## [X.Y.Z]` devient le texte affiché dans la fenêtre de mise à jour de l’application.
 
+## [2.0.1] - 2026-12-18
+
+- Google Drive : quand la connexion échoue, l’application affiche maintenant la vraie raison donnée par Google et les étapes de configuration, au lieu d’un simple « Connexion annulée ».
+
 ## [2.0.0] - 2026-12-18
 
 **Nouvelle application, entièrement reconstruite.** Vos données de la v1 sont converties automatiquement.
